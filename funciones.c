@@ -222,7 +222,6 @@ void menuAdministrador() {
         printf("  7. Desglosar donaciones\n");
         printf("  0. Regresar\n");
         printf("--------------------------------------------\n");
-        printf("  Ingrese una opcion: ");
 
         op = leerOpcion();
 
