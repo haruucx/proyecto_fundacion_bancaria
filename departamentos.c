@@ -24,19 +24,26 @@ void mostrarDepartamento(struct Departamento d) {
 void registrarDepartamento(struct Departamento v[], int n) {
     struct Departamento d;
 
+    avisoCancelar();
+
     if (n == MAX) {
         printf("No hay espacio para mas departamentos.\n");
         return;
     }
 
-    leerNumero("Ingrese el codigo: ", d.codigo, 10);
+    if (!leerNumero("Ingrese el codigo: ", d.codigo, 10)) {
+        return;
+    }
 
     if (posicionDepartamento(v, n, d.codigo) != -1) {
         printf("El codigo ya esta registrado.\n");
         return;
     }
 
-    leerNombre("Ingrese el nombre: ", d.nombre, 40);
+    if (!leerNombre("Ingrese el nombre: ", d.nombre, 40)) {
+        return;
+    }
+
     v[n] = d;
     guardarDepartamentos(v, n + 1);
 }
@@ -45,7 +52,12 @@ void consultarDepartamento(struct Departamento v[], int n) {
     char codigo[10];
     int pos;
 
-    leerNumero("Ingrese el codigo: ", codigo, 10);
+    avisoCancelar();
+
+    if (!leerNumero("Ingrese el codigo: ", codigo, 10)) {
+        return;
+    }
+
     pos = posicionDepartamento(v, n, codigo);
 
     if (pos == -1) {
@@ -60,7 +72,12 @@ void modificarDepartamento(struct Departamento v[], int n) {
     char codigo[10];
     int pos;
 
-    leerNumero("Ingrese el codigo: ", codigo, 10);
+    avisoCancelar();
+
+    if (!leerNumero("Ingrese el codigo: ", codigo, 10)) {
+        return;
+    }
+
     pos = posicionDepartamento(v, n, codigo);
 
     if (pos == -1) {
@@ -69,7 +86,10 @@ void modificarDepartamento(struct Departamento v[], int n) {
     }
 
     mostrarDepartamento(v[pos]);
-    leerNombre("Ingrese el nuevo nombre: ", v[pos].nombre, 40);
+    if (!leerNombre("Ingrese el nuevo nombre: ", v[pos].nombre, 40)) {
+        return;
+    }
+
     guardarDepartamentos(v, n);
 }
 

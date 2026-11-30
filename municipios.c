@@ -49,7 +49,10 @@ int leerDepartamento(char destino[]) {
     mostrarDepartamentos();
 
     do {
-        leerNumero("Ingrese el codigo del departamento: ", destino, 10);
+        if (!leerNumero("Ingrese el codigo del departamento: ", destino, 10)) {
+            return 0;
+        }
+
         existe = 0;
 
         for (i = 0; i < n; i++) {
@@ -69,19 +72,25 @@ int leerDepartamento(char destino[]) {
 void registrarMunicipio(struct Municipio v[], int n) {
     struct Municipio m;
 
+    avisoCancelar();
+
     if (n == MAX) {
         printf("No hay espacio para mas municipios.\n");
         return;
     }
 
-    leerNumero("Ingrese el codigo: ", m.codigo, 10);
+    if (!leerNumero("Ingrese el codigo: ", m.codigo, 10)) {
+        return;
+    }
 
     if (posicionMunicipio(v, n, m.codigo) != -1) {
         printf("El codigo ya esta registrado.\n");
         return;
     }
 
-    leerNombre("Ingrese el nombre: ", m.nombre, 40);
+    if (!leerNombre("Ingrese el nombre: ", m.nombre, 40)) {
+        return;
+    }
 
     if (leerDepartamento(m.departamento) == 0) {
         return;
@@ -95,7 +104,12 @@ void consultarMunicipio(struct Municipio v[], int n) {
     char codigo[10];
     int pos;
 
-    leerNumero("Ingrese el codigo: ", codigo, 10);
+    avisoCancelar();
+
+    if (!leerNumero("Ingrese el codigo: ", codigo, 10)) {
+        return;
+    }
+
     pos = posicionMunicipio(v, n, codigo);
 
     if (pos == -1) {
@@ -110,7 +124,12 @@ void modificarMunicipio(struct Municipio v[], int n) {
     char codigo[10];
     int pos, op;
 
-    leerNumero("Ingrese el codigo: ", codigo, 10);
+    avisoCancelar();
+
+    if (!leerNumero("Ingrese el codigo: ", codigo, 10)) {
+        return;
+    }
+
     pos = posicionMunicipio(v, n, codigo);
 
     if (pos == -1) {
@@ -124,8 +143,9 @@ void modificarMunicipio(struct Municipio v[], int n) {
 
     switch (op) {
         case 1:
-            leerNombre("Ingrese el nuevo nombre: ", v[pos].nombre, 40);
-            guardarMunicipios(v, n);
+            if (leerNombre("Ingrese el nuevo nombre: ", v[pos].nombre, 40)) {
+                guardarMunicipios(v, n);
+            }
             break;
         case 2:
             if (leerDepartamento(v[pos].departamento)) {

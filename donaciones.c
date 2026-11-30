@@ -42,6 +42,8 @@ void registrarDonacion() {
     char valor[13];
     int n, op, existe;
 
+    avisoCancelar();
+
     n = cargarDonaciones(v);
 
     if (n == -1) {
@@ -72,10 +74,14 @@ void registrarDonacion() {
 
     if (op == 1) {
         strcpy(d.tipo, "P");
-        leerNumero("Ingrese la cedula: ", d.documento, 20);
+        if (!leerNumero("Ingrese la cedula: ", d.documento, 20)) {
+            return;
+        }
     } else {
         strcpy(d.tipo, "E");
-        leerNumero("Ingrese el NIT: ", d.documento, 20);
+        if (!leerNumero("Ingrese el NIT: ", d.documento, 20)) {
+            return;
+        }
     }
 
     existe = existeDonante(d.tipo, d.documento);
@@ -89,10 +95,15 @@ void registrarDonacion() {
         return;
     }
 
-    leerFecha("Ingrese la fecha (AAAA-MM-DD): ", d.fecha);
+    if (!leerFecha("Ingrese la fecha (AAAA-MM-DD): ", d.fecha)) {
+        return;
+    }
 
     do {
-        leerNumero("Ingrese el valor (sin puntos ni comas): ", valor, 13);
+        if (!leerNumero("Ingrese el valor (sin puntos ni comas): ", valor, 13)) {
+            return;
+        }
+
         d.valor = atoll(valor);
 
         if (d.valor <= 0) {
@@ -100,7 +111,10 @@ void registrarDonacion() {
         }
     } while (d.valor <= 0);
 
-    leer("Ingrese el concepto: ", d.concepto, 100);
+    if (!leer("Ingrese el concepto: ", d.concepto, 100)) {
+        return;
+    }
+
     agregarDonacion(d);
 }
 

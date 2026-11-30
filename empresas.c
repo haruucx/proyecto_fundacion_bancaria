@@ -1,0 +1,172 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "empresas.h"
+#include "funciones.h"
+#include "archivos.h"
+
+int posicionEmpresa(struct Empresa v[], int n, char nit[]) {
+    int i;
+
+    for (i = 0; i < n; i++) {
+        if (iguales(v[i].nit, nit)) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+void mostrarEmpresa(struct Empresa e) {
+    printf("\nNIT: %s\n", e.nit);
+    printf("Razon social: %s\n", e.razonSocial);
+    printf("Sector economico: %s\n", e.sector);
+    printf("Municipio: %s\n", e.municipio);
+}
+
+void registrarEmpresa(struct Empresa v[], int n) {
+    struct Empresa e;
+
+    avisoCancelar();
+
+    if (n == MAX) {
+        printf("No hay espacio para mas empresas.\n");
+        return;
+    }
+
+    if (!leerNumero("Ingrese el NIT: ", e.nit, 20)) {
+        return;
+    }
+
+    if (posicionEmpresa(v, n, e.nit) != -1) {
+        printf("El NIT ya esta registrado.\n");
+        return;
+    }
+
+    if (!leer("Ingrese la razon social: ", e.razonSocial, 60)) {
+        return;
+    }
+
+    if (!leer("Ingrese el sector economico: ", e.sector, 40)) {
+        return;
+    }
+
+    if (leerMunicipio(e.municipio) == 0) {
+        return;
+    }
+
+    agregarEmpresa(e);
+}
+
+void consultarEmpresa(struct Empresa v[], int n) {
+    char nit[20];
+    int pos;
+
+    avisoCancelar();
+
+    if (!leerNumero("Ingrese el NIT: ", nit, 20)) {
+        return;
+    }
+
+    pos = posicionEmpresa(v, n, nit);
+
+    if (pos == -1) {
+        printf("Empresa no encontrada.\n");
+    } else {
+        mostrarEmpresa(v[pos]);
+    }
+}
+
+/* El NIT no se modifica porque las donaciones lo utilizan */
+void modificarEmpresa(struct Empresa v[], int n) {
+    char nit[20];
+    int pos, op;
+
+    avisoCancelar();
+
+    if (!leerNumero("Ingrese el NIT: ", nit, 20)) {
+        return;
+    }
+
+    pos = posicionEmpresa(v, n, nit);
+
+    if (pos == -1) {
+        printf("Empresa no encontrada.\n");
+        return;
+    }
+
+    mostrarEmpresa(v[pos]);
+    printf("\n1. Razon social\n2. Sector economico\n3. Municipio\n0. Cancelar\n");
+    op = leerOpcion();
+
+    switch (op) {
+        case 1:
+            if (leer("Ingrese la razon social: ", v[pos].razonSocial, 60)) {
+                guardarEmpresas(v, n);
+            }
+            break;
+        case 2:
+            if (leer("Ingrese el sector economico: ", v[pos].sector, 40)) {
+                guardarEmpresas(v, n);
+            }
+            break;
+        case 3:
+            if (leerMunicipio(v[pos].municipio)) {
+                guardarEmpresas(v, n);
+            }
+            break;
+        case 0:
+            break;
+        default:
+            printf("Opcion no valida.\n");
+    }
+}
+
+void listarEmpresas(struct Empresa v[], int n) {
+    int i;
+
+    if (n == 0) {
+        printf("No hay empresas registradas.\n");
+    }
+
+    for (i = 0; i < n; i++) {
+        mostrarEmpresa(v[i]);
+    }
+}
+
+void menuEmpresas() {
+    struct Empresa v[MAX];
+    int op, n;
+
+    do {
+        system("cls");
+        printf("1. Registrar\n2. Consultar\n3. Modificar\n4. Listar\n0. Regresar\n");
+        op = leerOpcion();
+
+        if (op != 0) {
+            n = cargarEmpresas(v);
+
+            if (n == -1) {
+                printf("Error en empresas.txt\n");
+            } else {
+                switch (op) {
+                    case 1:
+                        registrarEmpresa(v, n);
+                        break;
+                    case 2:
+                        consultarEmpresa(v, n);
+                        break;
+                    case 3:
+                        modificarEmpresa(v, n);
+                        break;
+                    case 4:
+                        listarEmpresas(v, n);
+                        break;
+                    default:
+                        printf("Opcion no valida.\n");
+                }
+            }
+
+            system("pause");
+        }
+    } while (op != 0);
+}

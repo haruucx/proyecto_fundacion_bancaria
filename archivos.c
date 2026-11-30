@@ -74,7 +74,10 @@ int leerMunicipio(char destino[]) {
     mostrarMunicipios();
 
     do {
-        leerNumero("Ingrese el codigo del municipio: ", destino, 10);
+        if (!leerNumero("Ingrese el codigo del municipio: ", destino, 10)) {
+            return 0;
+        }
+
         existe = existeMunicipio(destino);
         if (existe == 0) {
             printf("El municipio no existe.\n");
@@ -354,6 +357,38 @@ int cargarEmpresas(struct Empresa v[]) {
     }
 
     return n;
+}
+
+void agregarEmpresa(struct Empresa e) {
+    FILE *archivo = fopen("empresas.txt", "a");
+
+    if (archivo == NULL) {
+        printf("No se pudo abrir el archivo.\n");
+        return;
+    }
+
+    fprintf(archivo, "%s\n%s\n%s\n%s\n",
+            e.nit, e.razonSocial, e.sector, e.municipio);
+    fclose(archivo);
+    printf("Empresa registrada.\n");
+}
+
+void guardarEmpresas(struct Empresa v[], int n) {
+    int i;
+    FILE *archivo = fopen("empresas.txt", "w");
+
+    if (archivo == NULL) {
+        printf("No se pudo abrir el archivo.\n");
+        return;
+    }
+
+    for (i = 0; i < n; i++) {
+        fprintf(archivo, "%s\n%s\n%s\n%s\n",
+                v[i].nit, v[i].razonSocial, v[i].sector, v[i].municipio);
+    }
+
+    fclose(archivo);
+    printf("Empresa modificada.\n");
 }
 
 int cargarDonaciones(struct Donacion v[]) {

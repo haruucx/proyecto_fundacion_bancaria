@@ -3,12 +3,14 @@
 #include <string.h>
 #include "funciones.h"
 #include "personas.h"
+#include "empresas.h"
 #include "entidades.h"
 #include "departamentos.h"
 #include "municipios.h"
 #include "donaciones.h"
 
-void leer(char mensaje[], char destino[], int tam) {
+/* Lee una linea completa. Se puede borrar con Retroceso antes de Enter */
+void leerLinea(char mensaje[], char destino[], int tam) {
     char texto[200];
     int valido = 0;
     int i, largo, c;
@@ -38,6 +40,25 @@ void leer(char mensaje[], char destino[], int tam) {
             valido = 1;
         }
     } while (valido == 0);
+}
+
+/* Retorna 0 si el usuario escribe 0 para cancelar. En ese caso no cambia destino */
+int leer(char mensaje[], char destino[], int tam) {
+    char texto[200];
+
+    leerLinea(mensaje, texto, tam);
+
+    if (strcmp(texto, "0") == 0) {
+        printf("Operacion cancelada.\n");
+        return 0;
+    }
+
+    strcpy(destino, texto);
+    return 1;
+}
+
+void avisoCancelar() {
+    printf("\n(Escriba 0 y presione Enter para cancelar)\n");
 }
 
 int iguales(char a[], char b[]) {
@@ -93,7 +114,7 @@ int soloLetras(char texto[]) {
 int leerOpcion() {
     char texto[200];
 
-    leer("Ingrese una opcion: ", texto, 200);
+    leerLinea("Ingrese una opcion: ", texto, 200);
 
     if (soloNumeros(texto) && strlen(texto) == 1) {
         return texto[0] - '0';
@@ -102,28 +123,38 @@ int leerOpcion() {
     return -1;
 }
 
-void leerNumero(char mensaje[], char destino[], int tam) {
+int leerNumero(char mensaje[], char destino[], int tam) {
     int valido;
 
     do {
-        leer(mensaje, destino, tam);
+        if (!leer(mensaje, destino, tam)) {
+            return 0;
+        }
+
         valido = soloNumeros(destino);
         if (valido == 0) {
             printf("Ingrese solamente numeros.\n");
         }
     } while (valido == 0);
+
+    return 1;
 }
 
-void leerNombre(char mensaje[], char destino[], int tam) {
+int leerNombre(char mensaje[], char destino[], int tam) {
     int valido;
 
     do {
-        leer(mensaje, destino, tam);
+        if (!leer(mensaje, destino, tam)) {
+            return 0;
+        }
+
         valido = soloLetras(destino);
         if (valido == 0) {
             printf("Ingrese solamente letras y espacios.\n");
         }
     } while (valido == 0);
+
+    return 1;
 }
 
 /* Valida el formato AAAA-MM-DD y que la fecha exista */
@@ -156,17 +187,22 @@ int fechaValida(char fecha[]) {
     return dia >= 1 && dia <= dias[mes - 1];
 }
 
-void leerFecha(char mensaje[], char destino[]) {
+int leerFecha(char mensaje[], char destino[]) {
     int valida;
 
     do {
-        leer(mensaje, destino, 11);
+        if (!leer(mensaje, destino, 11)) {
+            return 0;
+        }
+
         valida = fechaValida(destino);
 
         if (valida == 0) {
             printf("Fecha no valida. Use AAAA-MM-DD.\n");
         }
     } while (valida == 0);
+
+    return 1;
 }
 
 void menuAdministrador() {
@@ -178,11 +214,12 @@ void menuAdministrador() {
         printf("              ADMINISTRADOR\n");
         printf("============================================\n");
         printf("  1. Gestion de personas\n");
-        printf("  2. Gestion de entidades beneficiarias\n");
-        printf("  3. Gestion de departamentos\n");
-        printf("  4. Gestion de municipios\n");
-        printf("  5. Registrar donacion\n");
-        printf("  6. Desglosar donaciones\n");
+        printf("  2. Gestion de empresas donantes\n");
+        printf("  3. Gestion de entidades beneficiarias\n");
+        printf("  4. Gestion de departamentos\n");
+        printf("  5. Gestion de municipios\n");
+        printf("  6. Registrar donacion\n");
+        printf("  7. Desglosar donaciones\n");
         printf("  0. Regresar\n");
         printf("--------------------------------------------\n");
         printf("  Ingrese una opcion: ");
@@ -194,19 +231,22 @@ void menuAdministrador() {
                 menuPersonas();
                 break;
             case 2:
-                menuEntidades();
+                menuEmpresas();
                 break;
             case 3:
-                menuDepartamentos();
+                menuEntidades();
                 break;
             case 4:
-                menuMunicipios();
+                menuDepartamentos();
                 break;
             case 5:
+                menuMunicipios();
+                break;
+            case 6:
                 registrarDonacion();
                 system("pause");
                 break;
-            case 6:
+            case 7:
                 desglosarDonaciones(0);
                 system("pause");
                 break;

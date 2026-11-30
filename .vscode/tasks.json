@@ -13,6 +13,7 @@
                 "${workspaceFolder}/funciones.c",
                 "${workspaceFolder}/archivos.c",
                 "${workspaceFolder}/personas.c",
+                "${workspaceFolder}/empresas.c",
                 "${workspaceFolder}/entidades.c",
                 "${workspaceFolder}/departamentos.c",
                 "${workspaceFolder}/municipios.c",

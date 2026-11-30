@@ -1,41 +1,106 @@
-# proyecto_fundacion_bancaria
-Proyecto Estudiantil
+<div align="center">
 
-PROYECTO FUNDACION COLOMBIA SOLIDARIA
-Version funcional inicial: personas y empresas.
+# 🤝 Fundación Colombia Solidaria
 
-ARCHIVOS:
-- main.c: inicio del programa.
-- estructuras.h: estructuras de datos.
-- funciones.h / funciones.c: menus, captura y validaciones.
-- archivos.h / archivos.c: busqueda, lectura y escritura.
-- municipios.txt: catalogo inicial para validar municipios.
+**Sistema de gestión de donaciones y ayudas humanitarias**
 
-COMPILAR CON GCC:
-gcc -Wall -Wextra -std=c11 main.c funciones.c archivos.c personas.c entidades.c departamentos.c municipios.c donaciones.c -o ProyectoFinal
+![Lenguaje](https://img.shields.io/badge/C-C11-00599C?logo=c&logoColor=white)
+![Aplicación](https://img.shields.io/badge/App-Consola-333333)
+![Datos](https://img.shields.io/badge/Datos-Archivos%20.txt-2E7D32)
 
-EJECUTAR EN WINDOWS:
-ProyectoFinal.exe
+Proyecto estudiantil · Programación II
 
-EJECUTAR EN LINUX:
-./ProyectoFinal
+[Inicio rápido](#-inicio-rápido) · [Uso](#-uso) · [Datos](#-datos) · [Estado](#-estado)
 
-IMPORTANTE:
-Ejecuta el programa desde esta misma carpeta para que encuentre los .txt.
-Los registros se guardan en personas.txt y empresas.txt automaticamente.
-Puedes editar municipios.txt. Su formato es:
-codigo|nombre|codigo_departamento
+</div>
 
-ESTA VERSION INCLUYE:
-- Registro de personas y empresas.
-- Validacion de cedulas y NIT numericos y no repetidos.
-- Validacion de campos obligatorios.
-- Validacion de municipio existente.
-- Listado de personas y empresas.
-- Persistencia en archivos de texto.
+---
 
-TODAVIA NO INCLUYE:
-- Modificacion o eliminacion de personas/empresas.
-- Login y perfiles.
-- Departamentos/municipios administrables desde menu.
-- Donaciones, entregas e informes financieros.
+## 🚀 Inicio rápido
+
+**Windows:** haz doble clic en `ejecutar.bat`. Compila y abre el programa.
+
+> [!NOTE]
+> El script busca GCC en `D:\msys64\ucrt64\bin`. Si lo tienes en otra ruta, cambia `MINGW_BIN` dentro de `ejecutar.bat`.
+
+<details>
+<summary><b>Compilar manualmente</b></summary>
+
+```bash
+gcc -Wall -Wextra -std=c11 main.c funciones.c archivos.c personas.c empresas.c entidades.c departamentos.c municipios.c donaciones.c -o main
+```
+
+Ejecuta el programa desde la carpeta del proyecto para que encuentre los `.txt`. Está pensado para Windows: usa `cls`, `pause` y `color`.
+
+</details>
+
+## 🧭 Uso
+
+| Perfil | Puede |
+|---|---|
+| 🛠️ **Administrador** | Gestionar personas, empresas donantes, entidades, departamentos y municipios; registrar y ver donaciones |
+| 📒 **Contador** | Registrar y ver donaciones |
+| 👀 **Consulta pública** | Ver donaciones (sin cédulas), departamentos y municipios |
+
+### ⌨️ Mientras escribes
+
+| Quiero... | Hago |
+|---|---|
+| Corregir lo que estoy escribiendo | **Retroceso**, antes de presionar Enter |
+| Cancelar un registro, consulta o cambio | Escribo **`0`** y presiono **Enter** |
+| Corregir un dato que ya envié | Cancelo con `0` y empiezo de nuevo |
+
+> [!IMPORTANT]
+> Al cancelar no se guarda nada. Por eso `0` no se puede usar como dato (por ejemplo, como código).
+
+### 💰 Registrar una donación
+
+```mermaid
+flowchart LR
+    A[Departamento] --> B[Municipio] --> C[Persona o empresa donante] --> D[Donación]
+```
+
+Si el departamento y el municipio ya existen, solo registra el donante y luego la donación.
+
+> [!TIP]
+> **Empresas donantes** dan dinero. **Entidades beneficiarias** lo reciben. Se registran por separado.
+
+## 🗂️ Datos
+
+Cada dato va en **una línea**, en este orden y sin líneas vacías:
+
+| Archivo | Campos |
+|---|---|
+| `personas.txt` | cédula · nombre · municipio · teléfono |
+| `empresas.txt` | NIT · razón social · sector · municipio |
+| `entidades.txt` | NIT · nombre · municipio · tipo de ayuda · representante |
+| `departamentos.txt` | código · nombre |
+| `municipios.txt` | código · nombre · código del departamento |
+| `donaciones.txt` | código · fecha · tipo (`P`/`E`) · documento · valor · concepto |
+
+`donaciones.txt` se crea con la primera donación.
+
+<details>
+<summary><b>📁 Estructura del código</b></summary>
+
+| Módulo | Función |
+|---|---|
+| `main.c` | Inicio del programa |
+| `funciones` | Menús, lectura de datos y validaciones |
+| `archivos` | Lectura y escritura de los `.txt` |
+| `personas` · `empresas` · `entidades` | Gestión de cada registro |
+| `departamentos` · `municipios` | Gestión de ubicaciones |
+| `donaciones` | Registro y desglose de donaciones |
+| `estructuras.h` | Estructuras de datos |
+
+</details>
+
+## 📌 Estado
+
+- [x] Personas, empresas donantes y entidades beneficiarias
+- [x] Departamentos y municipios
+- [x] Donaciones y total recaudado
+- [x] Cancelación de operaciones
+- [ ] Inicio de sesión con usuario y contraseña
+- [ ] Entregas de recursos
+- [ ] Control de saldo, informes y estadísticas

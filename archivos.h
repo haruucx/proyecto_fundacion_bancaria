@@ -16,6 +16,8 @@ int cargarMunicipios(struct Municipio v[]);
 void guardarMunicipios(struct Municipio v[], int n);
 
 int cargarEmpresas(struct Empresa v[]);
+void agregarEmpresa(struct Empresa e);
+void guardarEmpresas(struct Empresa v[], int n);
 
 int cargarDonaciones(struct Donacion v[]);
 void agregarDonacion(struct Donacion d);
