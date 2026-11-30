@@ -5,8 +5,9 @@
 #include "funciones.h"
 #include "archivos.h"
 
-/* Retorna 1 si existe, 0 si no existe y -1 si el archivo tiene errores */
-int existeDonante(char tipo[], char documento[]) {
+/* Retorna 1 si existe, 0 si no existe y -1 si el archivo tiene errores.
+   Si existe, copia en nombre el nombre o la razon social */
+int buscarDonante(char tipo[], char documento[], char nombre[]) {
     struct Persona p[MAX];
     struct Empresa e[MAX];
     int i, n;
@@ -16,6 +17,7 @@ int existeDonante(char tipo[], char documento[]) {
 
         for (i = 0; i < n; i++) {
             if (iguales(p[i].cedula, documento)) {
+                strcpy(nombre, p[i].nombre);
                 return 1;
             }
         }
@@ -24,6 +26,7 @@ int existeDonante(char tipo[], char documento[]) {
 
         for (i = 0; i < n; i++) {
             if (iguales(e[i].nit, documento)) {
+                strcpy(nombre, e[i].razonSocial);
                 return 1;
             }
         }
@@ -40,6 +43,7 @@ void registrarDonacion() {
     struct Donacion v[MAX];
     struct Donacion d;
     char valor[13];
+    char nombre[60];
     int n, op, existe;
 
     avisoCancelar();
@@ -84,7 +88,7 @@ void registrarDonacion() {
         }
     }
 
-    existe = existeDonante(d.tipo, d.documento);
+    existe = buscarDonante(d.tipo, d.documento, nombre);
 
     if (existe != 1) {
         if (existe == -1) {
@@ -118,9 +122,10 @@ void registrarDonacion() {
     agregarDonacion(d);
 }
 
-/* En la consulta publica no se muestra la cedula de las personas */
+/* La consulta publica no muestra cedulas ni nombres de donantes */
 void desglosarDonaciones(int publico) {
     struct Donacion v[MAX];
+    char nombre[60];
     long long total = 0;
     int i, n;
 
@@ -151,10 +156,23 @@ void desglosarDonaciones(int publico) {
             printf("NIT: %s\n", v[i].documento);
         }
 
+        if (publico == 0) {
+            if (buscarDonante(v[i].tipo, v[i].documento, nombre) != 1) {
+                strcpy(nombre, "No disponible");
+            }
+
+            if (iguales(v[i].tipo, "P")) {
+                printf("Nombre: %s\n", nombre);
+            } else {
+                printf("Razon social: %s\n", nombre);
+            }
+        }
+
         printf("Valor: $%lld\n", v[i].valor);
         printf("Concepto: %s\n", v[i].concepto);
         total = total + v[i].valor;
     }
 
-    printf("\nTotal de donaciones: $%lld\n", total);
+    printf("\nCantidad de donaciones: %d\n", n);
+    printf("Total de donaciones: $%lld\n", total);
 }

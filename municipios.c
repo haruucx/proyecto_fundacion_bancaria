@@ -27,6 +27,10 @@ void mostrarMunicipio(struct Municipio m) {
 
     n = cargarDepartamentos(d);
 
+    if (n == -1) {
+        printf("Departamento: no disponible. Error en departamentos.txt\n");
+    }
+
     for (i = 0; i < n; i++) {
         if (iguales(d[i].codigo, m.departamento)) {
             printf("Departamento: %s\n", d[i].nombre);
