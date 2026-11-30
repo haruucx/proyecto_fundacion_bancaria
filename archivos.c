@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "archivos.h"
 #include "funciones.h"
@@ -220,4 +221,190 @@ void guardarEntidades(struct Entidad v[], int n) {
 
     fclose(archivo);
     printf("Entidad modificada.\n");
+}
+
+int cargarDepartamentos(struct Departamento v[]) {
+    struct Departamento d;
+    int n = 0;
+    int estado;
+    FILE *archivo = fopen("departamentos.txt", "r");
+
+    if (archivo == NULL) {
+        return 0;
+    }
+
+    estado = leerCampo(archivo, d.codigo, 10);
+
+    while (estado == 1) {
+        if (n == MAX || leerCampo(archivo, d.nombre, 40) != 1) {
+            estado = -1;
+        } else {
+            v[n] = d;
+            n++;
+            estado = leerCampo(archivo, d.codigo, 10);
+        }
+    }
+
+    fclose(archivo);
+
+    if (estado == -1) {
+        return -1;
+    }
+
+    return n;
+}
+
+void guardarDepartamentos(struct Departamento v[], int n) {
+    int i;
+    FILE *archivo = fopen("departamentos.txt", "w");
+
+    if (archivo == NULL) {
+        printf("No se pudo abrir el archivo.\n");
+        return;
+    }
+
+    for (i = 0; i < n; i++) {
+        fprintf(archivo, "%s\n%s\n", v[i].codigo, v[i].nombre);
+    }
+
+    fclose(archivo);
+    printf("Departamento guardado.\n");
+}
+
+int cargarMunicipios(struct Municipio v[]) {
+    struct Municipio m;
+    int n = 0;
+    int estado;
+    FILE *archivo = fopen("municipios.txt", "r");
+
+    if (archivo == NULL) {
+        return 0;
+    }
+
+    estado = leerCampo(archivo, m.codigo, 10);
+
+    while (estado == 1) {
+        if (n == MAX ||
+            leerCampo(archivo, m.nombre, 40) != 1 ||
+            leerCampo(archivo, m.departamento, 10) != 1) {
+            estado = -1;
+        } else {
+            v[n] = m;
+            n++;
+            estado = leerCampo(archivo, m.codigo, 10);
+        }
+    }
+
+    fclose(archivo);
+
+    if (estado == -1) {
+        return -1;
+    }
+
+    return n;
+}
+
+void guardarMunicipios(struct Municipio v[], int n) {
+    int i;
+    FILE *archivo = fopen("municipios.txt", "w");
+
+    if (archivo == NULL) {
+        printf("No se pudo abrir el archivo.\n");
+        return;
+    }
+
+    for (i = 0; i < n; i++) {
+        fprintf(archivo, "%s\n%s\n%s\n",
+                v[i].codigo, v[i].nombre, v[i].departamento);
+    }
+
+    fclose(archivo);
+    printf("Municipio guardado.\n");
+}
+
+int cargarEmpresas(struct Empresa v[]) {
+    struct Empresa e;
+    int n = 0;
+    int estado;
+    FILE *archivo = fopen("empresas.txt", "r");
+
+    if (archivo == NULL) {
+        return 0;
+    }
+
+    estado = leerCampo(archivo, e.nit, 20);
+
+    while (estado == 1) {
+        if (n == MAX ||
+            leerCampo(archivo, e.razonSocial, 60) != 1 ||
+            leerCampo(archivo, e.sector, 40) != 1 ||
+            leerCampo(archivo, e.municipio, 10) != 1) {
+            estado = -1;
+        } else {
+            v[n] = e;
+            n++;
+            estado = leerCampo(archivo, e.nit, 20);
+        }
+    }
+
+    fclose(archivo);
+
+    if (estado == -1) {
+        return -1;
+    }
+
+    return n;
+}
+
+int cargarDonaciones(struct Donacion v[]) {
+    struct Donacion d;
+    char valor[20];
+    int n = 0;
+    int estado;
+    FILE *archivo = fopen("donaciones.txt", "r");
+
+    if (archivo == NULL) {
+        return 0;
+    }
+
+    estado = leerCampo(archivo, d.codigo, 15);
+
+    while (estado == 1) {
+        if (n == MAX ||
+            leerCampo(archivo, d.fecha, 11) != 1 ||
+            leerCampo(archivo, d.tipo, 2) != 1 ||
+            leerCampo(archivo, d.documento, 20) != 1 ||
+            leerCampo(archivo, valor, 20) != 1 ||
+            leerCampo(archivo, d.concepto, 100) != 1 ||
+            !soloNumeros(valor) || atoll(valor) <= 0) {
+            estado = -1;
+        } else {
+            d.valor = atoll(valor);
+            v[n] = d;
+            n++;
+            estado = leerCampo(archivo, d.codigo, 15);
+        }
+    }
+
+    fclose(archivo);
+
+    if (estado == -1) {
+        return -1;
+    }
+
+    return n;
+}
+
+void agregarDonacion(struct Donacion d) {
+    FILE *archivo = fopen("donaciones.txt", "a");
+
+    if (archivo == NULL) {
+        printf("No se pudo abrir el archivo.\n");
+        return;
+    }
+
+    fprintf(archivo, "%s\n%s\n%s\n%s\n%lld\n%s\n",
+            d.codigo, d.fecha, d.tipo, d.documento, d.valor, d.concepto);
+    fclose(archivo);
+    printf("Donacion registrada.\n");
 }

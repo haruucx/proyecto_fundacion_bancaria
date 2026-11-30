@@ -4,6 +4,9 @@
 #include "funciones.h"
 #include "personas.h"
 #include "entidades.h"
+#include "departamentos.h"
+#include "municipios.h"
+#include "donaciones.h"
 
 void leer(char mensaje[], char destino[], int tam) {
     char texto[200];
@@ -123,22 +126,64 @@ void leerNombre(char mensaje[], char destino[], int tam) {
     } while (valido == 0);
 }
 
-void menuPrincipal() {
+/* Valida el formato AAAA-MM-DD y que la fecha exista */
+int fechaValida(char fecha[]) {
+    int dias[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    int i, anio, mes, dia;
+
+    if (strlen(fecha) != 10 || fecha[4] != '-' || fecha[7] != '-') {
+        return 0;
+    }
+
+    for (i = 0; i < 10; i++) {
+        if (i != 4 && i != 7 && (fecha[i] < '0' || fecha[i] > '9')) {
+            return 0;
+        }
+    }
+
+    anio = atoi(fecha);
+    mes = atoi(fecha + 5);
+    dia = atoi(fecha + 8);
+
+    if (anio < 1 || mes < 1 || mes > 12) {
+        return 0;
+    }
+
+    if ((anio % 4 == 0 && anio % 100 != 0) || anio % 400 == 0) {
+        dias[1] = 29;
+    }
+
+    return dia >= 1 && dia <= dias[mes - 1];
+}
+
+void leerFecha(char mensaje[], char destino[]) {
+    int valida;
+
+    do {
+        leer(mensaje, destino, 11);
+        valida = fechaValida(destino);
+
+        if (valida == 0) {
+            printf("Fecha no valida. Use AAAA-MM-DD.\n");
+        }
+    } while (valida == 0);
+}
+
+void menuAdministrador() {
     int op;
 
     do {
         system("cls");
-
-        printf("\n");
+        printf("\n============================================\n");
+        printf("              ADMINISTRADOR\n");
         printf("============================================\n");
-        printf("       FUNDACION COLOMBIA SOLIDARIA\n");
-        printf("============================================\n");
-        printf("\n");
-        printf("              MENU PRINCIPAL\n");
-        printf("--------------------------------------------\n");
         printf("  1. Gestion de personas\n");
         printf("  2. Gestion de entidades beneficiarias\n");
-        printf("  0. Salir del programa\n");
+        printf("  3. Gestion de departamentos\n");
+        printf("  4. Gestion de municipios\n");
+        printf("  5. Registrar donacion\n");
+        printf("  6. Desglosar donaciones\n");
+        printf("  0. Regresar\n");
         printf("--------------------------------------------\n");
         printf("  Ingrese una opcion: ");
 
@@ -148,22 +193,136 @@ void menuPrincipal() {
             case 1:
                 menuPersonas();
                 break;
-
             case 2:
                 menuEntidades();
                 break;
-
-            case 0:
-                printf("\n");
-                printf("============================================\n");
-                printf("       Gracias por utilizar el sistema\n");
-                printf("============================================\n");
+            case 3:
+                menuDepartamentos();
                 break;
-
+            case 4:
+                menuMunicipios();
+                break;
+            case 5:
+                registrarDonacion();
+                system("pause");
+                break;
+            case 6:
+                desglosarDonaciones(0);
+                system("pause");
+                break;
+            case 0:
+                break;
             default:
                 printf("\nOpcion no valida.\n");
                 system("pause");
         }
+    } while (op != 0);
+}
 
+void menuContador() {
+    int op;
+
+    do {
+        system("cls");
+        printf("\n============================================\n");
+        printf("                CONTADOR\n");
+        printf("============================================\n");
+        printf("  1. Registrar donacion\n");
+        printf("  2. Desglosar donaciones\n");
+        printf("  0. Regresar\n");
+        printf("--------------------------------------------\n");
+
+        op = leerOpcion();
+
+        switch (op) {
+            case 1:
+                registrarDonacion();
+                system("pause");
+                break;
+            case 2:
+                desglosarDonaciones(0);
+                system("pause");
+                break;
+            case 0:
+                break;
+            default:
+                printf("\nOpcion no valida.\n");
+                system("pause");
+        }
+    } while (op != 0);
+}
+
+void menuPublico() {
+    int op;
+
+    do {
+        system("cls");
+        printf("\n============================================\n");
+        printf("             CONSULTA PUBLICA\n");
+        printf("============================================\n");
+        printf("  1. Desglosar donaciones\n");
+        printf("  2. Mostrar departamentos\n");
+        printf("  3. Mostrar municipios\n");
+        printf("  0. Regresar\n");
+        printf("--------------------------------------------\n");
+
+        op = leerOpcion();
+
+        switch (op) {
+            case 1:
+                desglosarDonaciones(1);
+                system("pause");
+                break;
+            case 2:
+                mostrarDepartamentos();
+                system("pause");
+                break;
+            case 3:
+                listarMunicipios();
+                system("pause");
+                break;
+            case 0:
+                break;
+            default:
+                printf("\nOpcion no valida.\n");
+                system("pause");
+        }
+    } while (op != 0);
+}
+
+void menuPrincipal() {
+    int op;
+
+    system("color 0B"); /* letras de color en la consola de Windows */
+
+    do {
+        system("cls");
+        printf("\n============================================\n");
+        printf("       FUNDACION COLOMBIA SOLIDARIA\n");
+        printf("============================================\n");
+        printf("  1. Administrador\n");
+        printf("  2. Contador\n");
+        printf("  3. Consulta publica\n");
+        printf("  0. Salir\n");
+        printf("--------------------------------------------\n");
+
+        op = leerOpcion();
+
+        switch (op) {
+            case 1:
+                menuAdministrador();
+                break;
+            case 2:
+                menuContador();
+                break;
+            case 3:
+                menuPublico();
+                break;
+            case 0:
+                break;
+            default:
+                printf("\nOpcion no valida.\n");
+                system("pause");
+        }
     } while (op != 0);
 }
