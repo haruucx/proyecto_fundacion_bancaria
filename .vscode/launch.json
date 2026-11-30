@@ -13,6 +13,12 @@
             "externalConsole": true,
             "MIMode": "gdb",
             "miDebuggerPath": "D:\\msys64\\ucrt64\\bin\\gdb.exe",
+            "environment": [
+                {
+                    "name": "PATH",
+                    "value": "D:\\msys64\\ucrt64\\bin;${env:PATH}"
+                }
+            ],
             "preLaunchTask": "Compilar proyecto"
         }
     ]

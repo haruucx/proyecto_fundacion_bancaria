@@ -9,7 +9,7 @@ ARCHIVOS:
 - municipios.txt: catalogo inicial para validar municipios.
 
 COMPILAR CON GCC:
-gcc -Wall -Wextra -std=c11 main.c funciones.c archivos.c -o ProyectoFinal
+gcc -Wall -Wextra -std=c11 main.c funciones.c archivos.c personas.c entidades.c departamentos.c municipios.c donaciones.c -o ProyectoFinal
 
 EJECUTAR EN WINDOWS:
 ProyectoFinal.exe
