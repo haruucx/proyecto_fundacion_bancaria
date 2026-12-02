@@ -24,6 +24,7 @@ void mostrarEmpresa(struct Empresa e) {
 }
 
 void registrarEmpresa(struct Empresa v[], int n) {
+    tituloSeccion("REGISTRAR EMPRESA");
     struct Empresa e;
 
     avisoCancelar();
@@ -58,6 +59,7 @@ void registrarEmpresa(struct Empresa v[], int n) {
 }
 
 void consultarEmpresa(struct Empresa v[], int n) {
+    tituloSeccion("CONSULTAR EMPRESA");
     char nit[20];
     int pos;
 
@@ -78,6 +80,7 @@ void consultarEmpresa(struct Empresa v[], int n) {
 
 /* El NIT no se modifica porque las donaciones lo utilizan */
 void modificarEmpresa(struct Empresa v[], int n) {
+    tituloSeccion("MODIFICAR EMPRESA");
     char nit[20];
     int pos, op;
 
@@ -126,6 +129,7 @@ void modificarEmpresa(struct Empresa v[], int n) {
 }
 
 void listarEmpresas(struct Empresa v[], int n) {
+    tituloSeccion("LISTADO DE EMPRESAS");
     int i;
 
     if (n == 0) {
