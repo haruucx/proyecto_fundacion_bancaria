@@ -24,6 +24,7 @@ void mostrarPersona(struct Persona p) {
 }
 
 void registrarPersona(struct Persona v[], int n) {
+    tituloSeccion("REGISTRAR PERSONA");
     struct Persona p;
 
     avisoCancelar();
@@ -58,6 +59,7 @@ void registrarPersona(struct Persona v[], int n) {
 }
 
 void consultarPersona(struct Persona v[], int n) {
+    tituloSeccion("CONSULTAR PERSONA");
     char cedula[20];
     int pos;
 
@@ -77,6 +79,7 @@ void consultarPersona(struct Persona v[], int n) {
 }
 
 void modificarPersona(struct Persona v[], int n) {
+    tituloSeccion("MODIFICAR PERSONA");
     char cedula[20];
     int pos, op;
 
@@ -125,6 +128,7 @@ void modificarPersona(struct Persona v[], int n) {
 }
 
 void listarPersonas(struct Persona v[], int n) {
+    tituloSeccion("LISTADO DE PERSONAS");
     int i;
 
     if (n == 0) {
