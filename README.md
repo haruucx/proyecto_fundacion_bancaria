@@ -99,14 +99,15 @@ Cada dato va en **una línea**, en este orden y sin líneas vacías:
 <summary><b>✅ Validaciones (versión 7)</b></summary>
 
 - Cédulas, NIT, teléfonos y códigos de departamento/municipio: solo números.
-- Nombres de personas, representantes, departamentos y municipios: solo letras (con tildes y ñ) y espacios.
+- Nombres de personas, representantes, departamentos y municipios: solo letras y espacios. Se aceptan únicamente á é í ó ú ü ñ (mayúsculas y minúsculas); cualquier otro símbolo se rechaza.
 - Sector económico y tipo de ayuda: solo letras y espacios.
 - Razón social, nombre de entidad y concepto: pueden llevar números, pero deben contener letras.
 - Códigos de donación: formato `DON` + 3 dígitos (ej. `DON023`). El consecutivo toma el mayor código existente + 1.
 - Valores monetarios: solo dígitos, mayores que cero y de máximo 12 dígitos (sin letras, signos ni negativos).
 - Fechas: formato `AAAA-MM-DD`, existentes (incluye años bisiestos), desde 1900 y no posteriores a hoy.
 - Identificadores (cédula, NIT, códigos): no se permiten duplicados, ni al registrar ni al leer los `.txt`.
-- Al leer los `.txt` se rechaza el archivo si hay datos inconsistentes (códigos mal formados, fechas futuras, valores inválidos, repetidos).
+- Al leer los `.txt` se aplican las mismas reglas que al registrar (campos de texto, números, códigos, fechas, valores y duplicados) y se comprueban las relaciones: el municipio de personas, empresas y entidades debe existir, y el departamento de cada municipio también.
+- Si se cierra la entrada de datos (fin de archivo), el programa termina ordenadamente en lugar de cortarse de golpe.
 - El donante debe existir y corresponder al tipo elegido (persona → cédula, empresa → NIT).
 
 </details>

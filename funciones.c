@@ -19,7 +19,11 @@ void leerLinea(char mensaje[], char destino[], int tam) {
     do {
         printf("%s", mensaje);
         if (scanf(" %199[^\n]", texto) != 1) {
-            exit(0);
+            /* Fin de la entrada: se trata como "0" (cancelar/regresar)
+               para que el programa termine ordenadamente */
+            printf("\n");
+            strcpy(destino, "0");
+            return;
         }
 
         largo = strlen(texto);
@@ -92,27 +96,78 @@ int soloNumeros(char texto[]) {
     return 1;
 }
 
-/* Solo letras y espacios. Los caracteres con tilde o enie (bytes no ASCII)
-   se aceptan como letras, asi "Jose Munoz" y "Jose Munoz" con tildes son validos */
-int soloLetras(char texto[]) {
+/* Si en la posicion i hay una letra con tilde, dieresis o enie, retorna cuantos
+   bytes ocupa (1 o 2); si no, retorna 0. Se aceptan solo estas letras:
+   aeiou con tilde, u con dieresis y n con tilde, en mayuscula y minuscula.
+   Codificaciones: UTF-8, Latin-1/Windows-1252 y la consola de Windows (CP850) */
+int letraEspecial(char texto[], int i) {
+    unsigned char c = (unsigned char)texto[i];
+    unsigned char d = (unsigned char)texto[i] == 0xC3 ? (unsigned char)texto[i + 1] : 0;
+    unsigned char utf8[] = {0xA1, 0xA9, 0xAD, 0xB3, 0xBA, 0xBC, 0xB1,
+                            0x81, 0x89, 0x8D, 0x93, 0x9A, 0x9C, 0x91};
+    unsigned char simple[] = {0xC1, 0xC9, 0xCD, 0xD3, 0xDA, 0xDC, 0xD1,
+                              0xE1, 0xE9, 0xED, 0xF3, 0xFA, 0xFC, 0xF1,
+                              0xA0, 0x82, 0xA1, 0xA2, 0xA3, 0x81, 0xA4,
+                              0xA5, 0xB5, 0x90, 0xD6, 0xE0, 0x9A};
+    unsigned int k;
+
+    if (c == 0xC3) {
+        for (k = 0; k < sizeof(utf8); k++) {
+            if (d == utf8[k]) {
+                return 2;
+            }
+        }
+        return 0;
+    }
+
+    for (k = 0; k < sizeof(simple); k++) {
+        if (c == simple[k]) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/* Retorna 1 si el texto tiene al menos una letra */
+int hayLetra(char texto[]) {
     int i;
-    int letras = 0;
 
     for (i = 0; texto[i] != '\0'; i++) {
         if ((texto[i] >= 'a' && texto[i] <= 'z') ||
             (texto[i] >= 'A' && texto[i] <= 'Z') ||
-            (unsigned char)texto[i] >= 128) {
+            letraEspecial(texto, i) > 0) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/* Solo letras (con tildes y enie) y espacios; al menos una letra */
+int soloLetras(char texto[]) {
+    int i = 0;
+    int letras = 0;
+    int bytes;
+
+    while (texto[i] != '\0') {
+        bytes = letraEspecial(texto, i);
+
+        if ((texto[i] >= 'a' && texto[i] <= 'z') ||
+            (texto[i] >= 'A' && texto[i] <= 'Z')) {
             letras++;
-        } else if (texto[i] != ' ') {
+            i++;
+        } else if (bytes > 0) {
+            letras++;
+            i += bytes;
+        } else if (texto[i] == ' ') {
+            i++;
+        } else {
             return 0;
         }
     }
 
-    if (letras == 0) {
-        return 0;
-    }
-
-    return 1;
+    return letras > 0;
 }
 
 int leerOpcion() {
@@ -159,21 +214,6 @@ int leerNombre(char mensaje[], char destino[], int tam) {
     } while (valido == 0);
 
     return 1;
-}
-
-/* Retorna 1 si el texto tiene al menos una letra */
-int hayLetra(char texto[]) {
-    int i;
-
-    for (i = 0; texto[i] != '\0'; i++) {
-        if ((texto[i] >= 'a' && texto[i] <= 'z') ||
-            (texto[i] >= 'A' && texto[i] <= 'Z') ||
-            (unsigned char)texto[i] >= 128) {
-            return 1;
-        }
-    }
-
-    return 0;
 }
 
 /* Texto descriptivo (razon social, sector, tipo de ayuda, concepto...).

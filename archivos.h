@@ -5,6 +5,7 @@
 #include "estructuras.h"
 
 int leerCampo(FILE *archivo, char destino[], int tam);
+int existeDepartamento(char codigo[]);
 int existeMunicipio(char codigo[]);
 void mostrarMunicipios();
 int leerMunicipio(char destino[]);

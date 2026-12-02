@@ -10,6 +10,7 @@ int soloLetras(char texto[]);
 int leerOpcion();
 int leerNumero(char mensaje[], char destino[], int tam);
 int leerNombre(char mensaje[], char destino[], int tam);
+int letraEspecial(char texto[], int i);
 int hayLetra(char texto[]);
 int leerTexto(char mensaje[], char destino[], int tam);
 int valorValido(char texto[]);

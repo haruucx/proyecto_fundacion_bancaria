@@ -67,6 +67,27 @@ int leerCampo(FILE *archivo, char destino[], int tam) {
     return 1;
 }
 
+/* Retorna 1 si el codigo existe en departamentos.txt */
+int existeDepartamento(char codigo[]) {
+    char cod[10], nombre[40];
+    int encontrado = 0;
+    FILE *archivo = fopen("departamentos.txt", "r");
+
+    if (archivo == NULL) {
+        return 0;
+    }
+
+    while (leerCampo(archivo, cod, 10) == 1 &&
+           leerCampo(archivo, nombre, 40) == 1) {
+        if (iguales(cod, codigo)) {
+            encontrado = 1;
+        }
+    }
+
+    fclose(archivo);
+    return encontrado;
+}
+
 int existeMunicipio(char codigo[]) {
     char cod[10], nombre[40], departamento[10];
     int encontrado = 0;
@@ -147,7 +168,8 @@ int cargarPersonas(struct Persona v[]) {
             leerCampo(archivo, p.municipio, 10) != 1 ||
             leerCampo(archivo, p.telefono, 20) != 1 ||
             !soloNumeros(p.cedula) || !soloNumeros(p.telefono) ||
-            !soloLetras(p.nombre) || repetidoPersona(v, n, p.cedula)) {
+            !soloLetras(p.nombre) || existeMunicipio(p.municipio) != 1 ||
+            repetidoPersona(v, n, p.cedula)) {
             estado = -1;
         } else {
             v[n] = p;
@@ -215,7 +237,10 @@ int cargarEntidades(struct Entidad v[]) {
             leerCampo(archivo, e.municipio, 10) != 1 ||
             leerCampo(archivo, e.tipoAyuda, 50) != 1 ||
             leerCampo(archivo, e.representante, 60) != 1 ||
-            !soloNumeros(e.nit) || repetidoEntidad(v, n, e.nit)) {
+            !soloNumeros(e.nit) || !hayLetra(e.nombre) ||
+            !soloLetras(e.tipoAyuda) || !soloLetras(e.representante) ||
+            existeMunicipio(e.municipio) != 1 ||
+            repetidoEntidad(v, n, e.nit)) {
             estado = -1;
         } else {
             v[n] = e;
@@ -280,7 +305,8 @@ int cargarDepartamentos(struct Departamento v[]) {
 
     while (estado == 1) {
         if (n == MAX || leerCampo(archivo, d.nombre, 40) != 1 ||
-            !soloNumeros(d.codigo) || repetidoDepartamento(v, n, d.codigo)) {
+            !soloNumeros(d.codigo) || !soloLetras(d.nombre) ||
+            repetidoDepartamento(v, n, d.codigo)) {
             estado = -1;
         } else {
             v[n] = d;
@@ -331,7 +357,9 @@ int cargarMunicipios(struct Municipio v[]) {
         if (n == MAX ||
             leerCampo(archivo, m.nombre, 40) != 1 ||
             leerCampo(archivo, m.departamento, 10) != 1 ||
-            !soloNumeros(m.codigo) || repetidoMunicipio(v, n, m.codigo)) {
+            !soloNumeros(m.codigo) || !soloLetras(m.nombre) ||
+            !existeDepartamento(m.departamento) ||
+            repetidoMunicipio(v, n, m.codigo)) {
             estado = -1;
         } else {
             v[n] = m;
@@ -384,7 +412,9 @@ int cargarEmpresas(struct Empresa v[]) {
             leerCampo(archivo, e.razonSocial, 60) != 1 ||
             leerCampo(archivo, e.sector, 40) != 1 ||
             leerCampo(archivo, e.municipio, 10) != 1 ||
-            !soloNumeros(e.nit) || repetidoEmpresa(v, n, e.nit)) {
+            !soloNumeros(e.nit) || !hayLetra(e.razonSocial) ||
+            !soloLetras(e.sector) || existeMunicipio(e.municipio) != 1 ||
+            repetidoEmpresa(v, n, e.nit)) {
             estado = -1;
         } else {
             v[n] = e;
@@ -458,6 +488,7 @@ int cargarDonaciones(struct Donacion v[]) {
             !codigoValido(d.codigo, "DON", 3) ||
             repetidoDonacion(v, n, d.codigo) ||
             !fechaValida(d.fecha) || !fechaNoFutura(d.fecha) ||
+            !hayLetra(d.concepto) ||
             (!iguales(d.tipo, "P") && !iguales(d.tipo, "E")) ||
             !soloNumeros(d.documento)) {
             estado = -1;
