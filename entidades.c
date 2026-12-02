@@ -148,7 +148,13 @@ void menuEntidades() {
 
     do {
         system("cls");
-        printf("1. Registrar\n2. Consultar\n3. Modificar\n4. Listar\n0. Regresar\n");
+        encabezado("GESTION DE ENTIDADES BENEFICIARIAS", "ADMINISTRADOR");
+        opcionMenu("1", "Registrar entidad");
+        opcionMenu("2", "Consultar entidad");
+        opcionMenu("3", "Modificar entidad");
+        opcionMenu("4", "Listar entidades");
+        opcionMenu("0", "Regresar");
+        pieMenu();
         op = leerOpcion();
 
         if (op != 0) {
