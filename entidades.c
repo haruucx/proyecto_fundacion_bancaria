@@ -134,7 +134,7 @@ void listarEntidades(struct Entidad v[], int n) {
     int i;
 
     if (n == 0) {
-        mensajeExito("No hay entidades registradas.\n");
+        mensajeAviso("No hay entidades registradas.\n");
     }
 
     for (i = 0; i < n; i++) {
