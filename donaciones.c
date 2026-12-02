@@ -83,13 +83,13 @@ void registrarDonacion() {
     existe = buscarDonante(d.tipo, d.documento, nombre);
     if (existe != 1) {
         if (existe == -1) mensajeError("El archivo de donantes tiene errores.\n");
-        else mensajeExito("El donante no esta registrado.\n");
+        else mensajeError("El donante no esta registrado.\n");
         return;
     }
 
     cantidadEntidades = cargarEntidades(entidades);
     if (cantidadEntidades <= 0) {
-        mensajeExito("No hay entidades beneficiarias registradas.\n");
+        mensajeAviso("No hay entidades beneficiarias registradas.\n");
         return;
     }
 
@@ -106,7 +106,7 @@ void registrarDonacion() {
     }
 
     if (!existe) {
-        mensajeExito("La entidad beneficiaria no esta registrada.\n");
+        mensajeError("La entidad beneficiaria no esta registrada.\n");
         return;
     }
 
@@ -129,7 +129,7 @@ void desglosarDonaciones(int publico) {
         return;
     }
     if (n == 0) {
-        mensajeExito("No hay donaciones registradas.\n");
+        mensajeAviso("No hay donaciones registradas.\n");
         return;
     }
 
