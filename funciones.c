@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <conio.h>
 #include "funciones.h"
 #include "personas.h"
 #include "empresas.h"
@@ -384,6 +385,7 @@ void menuAdministrador() {
         printf("  5. Gestion de municipios\n");
         printf("  6. Registrar donacion\n");
         printf("  7. Desglosar donaciones\n");
+        printf("  8. Porcentaje de apoyos por departamento\n");
         printf("  0. Regresar\n");
         printf("--------------------------------------------\n");
 
@@ -411,6 +413,10 @@ void menuAdministrador() {
                 break;
             case 7:
                 desglosarDonaciones(0);
+                system("pause");
+                break;
+            case 8:
+                porcentajeApoyosDepartamentos();
                 system("pause");
                 break;
             case 0:
@@ -466,6 +472,7 @@ void menuPublico() {
         printf("  1. Desglosar donaciones\n");
         printf("  2. Mostrar departamentos\n");
         printf("  3. Mostrar municipios\n");
+        printf("  4. Porcentaje de apoyos por departamento\n");
         printf("  0. Regresar\n");
         printf("--------------------------------------------\n");
 
@@ -484,6 +491,10 @@ void menuPublico() {
                 listarMunicipios();
                 system("pause");
                 break;
+            case 4:
+                porcentajeApoyosDepartamentos();
+                system("pause");
+                break;
             case 0:
                 break;
             default:
@@ -493,25 +504,74 @@ void menuPublico() {
     } while (op != 0);
 }
 
-void menuPrincipal() {
-    int op;
+int leerClave(char clave[], int tam) {
+    int c, i = 0;
 
-    system("color 0B"); /* letras de color en la consola de Windows */
+    printf("Ingrese la clave: ");
 
-    do {
+    while (1) {
+        c = getch();
+
+        if (c == 13) {
+            break;
+        }
+
+        if (c == 8) {
+            if (i > 0) {
+                i--;
+                printf("\b \b");
+            }
+        } else if (c >= 32 && c <= 126 && i < tam - 1) {
+            clave[i] = (char)c;
+            i++;
+            printf("*");
+        }
+    }
+
+    clave[i] = '\0';
+    printf("\n");
+    return i > 0;
+}
+
+int iniciarSesion() {
+    char usuario[30], clave[30];
+    int intento;
+
+    for (intento = 1; intento <= 3; intento++) {
         system("cls");
-        printf("\n============================================\n");
+        printf("============================================\n");
         printf("       FUNDACION COLOMBIA SOLIDARIA\n");
         printf("============================================\n");
-        printf("  1. Administrador\n");
-        printf("  2. Contador\n");
-        printf("  3. Consulta publica\n");
-        printf("  0. Salir\n");
-        printf("--------------------------------------------\n");
+        printf("Ingrese el usuario: ");
+        scanf("%29s", usuario);
 
-        op = leerOpcion();
+        if (!leerClave(clave, 30)) {
+            printf("La clave no puede estar vacia.\n");
+        } else if (iguales(usuario, "admin") && iguales(clave, "admin123")) {
+            return 1;
+        } else if (iguales(usuario, "contador") && iguales(clave, "cont123")) {
+            return 2;
+        } else if (iguales(usuario, "consulta") && iguales(clave, "consulta123")) {
+            return 3;
+        } else {
+            printf("Usuario o clave incorrectos. Intento %d de 3.\n", intento);
+        }
 
-        switch (op) {
+        system("pause");
+    }
+
+    return 0;
+}
+
+void menuPrincipal() {
+    int perfil;
+
+    system("color 0B");
+
+    do {
+        perfil = iniciarSesion();
+
+        switch (perfil) {
             case 1:
                 menuAdministrador();
                 break;
@@ -522,10 +582,13 @@ void menuPrincipal() {
                 menuPublico();
                 break;
             case 0:
+                printf("No se pudo iniciar sesion.\n");
                 break;
-            default:
-                printf("\nOpcion no valida.\n");
-                system("pause");
         }
-    } while (op != 0);
+
+        if (perfil != 0) {
+            printf("\nSesion finalizada.\n");
+            system("pause");
+        }
+    } while (perfil != 0);
 }

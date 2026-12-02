@@ -509,16 +509,26 @@ int cargarDonaciones(struct Donacion v[]) {
     return n;
 }
 
-void agregarDonacion(struct Donacion d) {
+int agregarDonacion(struct Donacion d) {
     FILE *archivo = fopen("donaciones.txt", "a");
 
     if (archivo == NULL) {
         printf("No se pudo abrir el archivo.\n");
-        return;
+        return 0;
     }
 
     fprintf(archivo, "%s\n%s\n%s\n%s\n%lld\n%s\n",
             d.codigo, d.fecha, d.tipo, d.documento, d.valor, d.concepto);
     fclose(archivo);
+
+    archivo = fopen("donaciones_entidades.txt", "a");
+    if (archivo == NULL) {
+        printf("No se pudo guardar la entidad beneficiaria de la donacion.\n");
+        return 0;
+    }
+
+    fprintf(archivo, "%s\n%s\n", d.codigo, d.nitEntidad);
+    fclose(archivo);
     printf("Donacion registrada.\n");
+    return 1;
 }

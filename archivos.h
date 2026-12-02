@@ -21,7 +21,7 @@ void agregarEmpresa(struct Empresa e);
 void guardarEmpresas(struct Empresa v[], int n);
 
 int cargarDonaciones(struct Donacion v[]);
-void agregarDonacion(struct Donacion d);
+int agregarDonacion(struct Donacion d);
 
 int cargarPersonas(struct Persona v[]);
 void agregarPersona(struct Persona p);
