@@ -28,7 +28,7 @@ void mostrarMunicipio(struct Municipio m) {
     n = cargarDepartamentos(d);
 
     if (n == -1) {
-        printf("Departamento: no disponible. Error en departamentos.txt\n");
+        mensajeError("Departamento: no disponible. Error en departamentos.txt\n");
     }
 
     for (i = 0; i < n; i++) {
@@ -46,7 +46,7 @@ int leerDepartamento(char destino[]) {
     n = cargarDepartamentos(d);
 
     if (n <= 0) {
-        printf("No hay departamentos disponibles. Revise departamentos.txt\n");
+        mensajeAviso("No hay departamentos disponibles. Revise departamentos.txt\n");
         return 0;
     }
 
@@ -66,7 +66,7 @@ int leerDepartamento(char destino[]) {
         }
 
         if (existe == 0) {
-            printf("El departamento no existe.\n");
+            mensajeError("El departamento no existe.\n");
         }
     } while (existe == 0);
 
@@ -79,7 +79,7 @@ void registrarMunicipio(struct Municipio v[], int n) {
     avisoCancelar();
 
     if (n == MAX) {
-        printf("No hay espacio para mas municipios.\n");
+        mensajeAviso("No hay espacio para mas municipios.\n");
         return;
     }
 
@@ -88,7 +88,7 @@ void registrarMunicipio(struct Municipio v[], int n) {
     }
 
     if (posicionMunicipio(v, n, m.codigo) != -1) {
-        printf("El codigo ya esta registrado.\n");
+        mensajeError("El codigo ya esta registrado.\n");
         return;
     }
 
@@ -117,7 +117,7 @@ void consultarMunicipio(struct Municipio v[], int n) {
     pos = posicionMunicipio(v, n, codigo);
 
     if (pos == -1) {
-        printf("Municipio no encontrado.\n");
+        mensajeError("Municipio no encontrado.\n");
     } else {
         mostrarMunicipio(v[pos]);
     }
@@ -137,7 +137,7 @@ void modificarMunicipio(struct Municipio v[], int n) {
     pos = posicionMunicipio(v, n, codigo);
 
     if (pos == -1) {
-        printf("Municipio no encontrado.\n");
+        mensajeError("Municipio no encontrado.\n");
         return;
     }
 
@@ -159,7 +159,7 @@ void modificarMunicipio(struct Municipio v[], int n) {
         case 0:
             break;
         default:
-            printf("Opcion no valida.\n");
+            mensajeError("Opcion no valida.\n");
     }
 }
 
@@ -170,9 +170,9 @@ void listarMunicipios() {
     n = cargarMunicipios(v);
 
     if (n == -1) {
-        printf("Error en municipios.txt\n");
+        mensajeError("Error en municipios.txt\n");
     } else if (n == 0) {
-        printf("No hay municipios registrados.\n");
+        mensajeExito("No hay municipios registrados.\n");
     }
 
     for (i = 0; i < n; i++) {
@@ -199,7 +199,7 @@ void menuMunicipios() {
             n = cargarMunicipios(v);
 
             if (n == -1) {
-                printf("Error en municipios.txt\n");
+                mensajeError("Error en municipios.txt\n");
             } else {
                 switch (op) {
                     case 1:
@@ -215,7 +215,7 @@ void menuMunicipios() {
                         listarMunicipios();
                         break;
                     default:
-                        printf("Opcion no valida.\n");
+                        mensajeError("Opcion no valida.\n");
                 }
             }
 
