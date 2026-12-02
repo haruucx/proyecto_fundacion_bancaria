@@ -116,7 +116,13 @@ void menuDepartamentos() {
 
     do {
         system("cls");
-        printf("1. Registrar\n2. Consultar\n3. Modificar\n4. Mostrar\n0. Regresar\n");
+        encabezado("GESTION DE DEPARTAMENTOS", "ADMINISTRADOR");
+        opcionMenu("1", "Registrar departamento");
+        opcionMenu("2", "Consultar departamento");
+        opcionMenu("3", "Modificar departamento");
+        opcionMenu("4", "Mostrar departamentos");
+        opcionMenu("0", "Regresar");
+        pieMenu();
         op = leerOpcion();
 
         if (op != 0) {
