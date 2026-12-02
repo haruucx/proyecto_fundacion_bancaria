@@ -3,5 +3,6 @@
 
 void registrarDonacion();
 void desglosarDonaciones(int publico);
+void porcentajeApoyosDepartamentos();
 
 #endif
