@@ -95,7 +95,11 @@ void modificarEmpresa(struct Empresa v[], int n) {
     }
 
     mostrarEmpresa(v[pos]);
-    printf("\n1. Razon social\n2. Sector economico\n3. Municipio\n0. Cancelar\n");
+    tituloSeccion("MODIFICAR EMPRESA");
+    opcionMenu("1", "Razon social");
+    opcionMenu("2", "Sector economico");
+    opcionMenu("3", "Municipio");
+    opcionMenu("0", "Cancelar");
     op = leerOpcion();
 
     switch (op) {
