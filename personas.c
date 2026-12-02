@@ -138,7 +138,13 @@ void menuPersonas() {
 
     do {
         system("cls");
-        printf("1. Registrar\n2. Consultar\n3. Modificar\n4. Listar\n0. Regresar\n");
+        encabezado("GESTION DE PERSONAS", "ADMINISTRADOR");
+        opcionMenu("1", "Registrar persona");
+        opcionMenu("2", "Consultar persona");
+        opcionMenu("3", "Modificar persona");
+        opcionMenu("4", "Listar personas");
+        opcionMenu("0", "Regresar");
+        pieMenu();
         op = leerOpcion();
 
         if (op != 0) {
