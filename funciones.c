@@ -433,8 +433,10 @@ void encabezado(char titulo[], char perfil[]) {
     printf("  +--------------------------------------------------+\n");
     colorTexto(15);
     printf("\n  %s\n", titulo);
+    colorTexto(10);
+    printf("  Bienvenido: %s\n", perfil);
     colorTexto(8);
-    printf("  Perfil: %s                                      VERSION 9\n", perfil);
+    printf("  VERSION 9\n");
     printf("  ----------------------------------------------------\n");
     colorTexto(7);
 }
