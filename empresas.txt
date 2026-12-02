@@ -2,3 +2,11 @@
 Asociacion S.A.S
 Publico
 1
+002
+Benefica
+Privado
+3
+003
+Benefico
+Privado
+4

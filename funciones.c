@@ -429,7 +429,7 @@ void encabezado(char titulo[], char perfil[]) {
     colorTexto(11);
     printf("\n  +--------------------------------------------------+\n");
     printf("  |          FUNDACION COLOMBIA SOLIDARIA            |\n");
-    printf("  |       Gestion de donaciones y ayudas             |\n");
+    printf("  |         Gestion de donaciones y ayudas           |\n");
     printf("  +--------------------------------------------------+\n");
     colorTexto(15);
     printf("\n  %s\n", titulo);
@@ -624,7 +624,7 @@ int iniciarSesion() {
         colorTexto(11);
         printf("\n  +--------------------------------------------------+\n");
         printf("  |          FUNDACION COLOMBIA SOLIDARIA            |\n");
-        printf("  |       Sistema de gestion humanitaria             |\n");
+        printf("  |         Sistema de gestion humanitaria           |\n");
         printf("  +--------------------------------------------------+\n");
         colorTexto(15);
         printf("\n  INICIO DE SESION\n");
