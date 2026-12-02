@@ -4,6 +4,7 @@
 #include <time.h>
 #include <conio.h>
 #include <windows.h>
+#include <stdarg.h>
 #include "funciones.h"
 #include "personas.h"
 #include "empresas.h"
@@ -373,6 +374,53 @@ int leerFecha(char mensaje[], char destino[]) {
 
 void colorTexto(int color) {
     SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
+}
+
+void mensajeError(const char formato[], ...) {
+    va_list args;
+    colorTexto(12);
+    printf("\n  [ERROR] ");
+    va_start(args, formato);
+    vprintf(formato, args);
+    va_end(args);
+    colorTexto(7);
+}
+
+void mensajeExito(const char formato[], ...) {
+    va_list args;
+    colorTexto(10);
+    printf("\n  [OK] ");
+    va_start(args, formato);
+    vprintf(formato, args);
+    va_end(args);
+    colorTexto(7);
+}
+
+void mensajeAviso(const char formato[], ...) {
+    va_list args;
+    colorTexto(14);
+    printf("\n  [AVISO] ");
+    va_start(args, formato);
+    vprintf(formato, args);
+    va_end(args);
+    colorTexto(7);
+}
+
+void mensajeInfo(const char formato[], ...) {
+    va_list args;
+    colorTexto(11);
+    va_start(args, formato);
+    vprintf(formato, args);
+    va_end(args);
+    colorTexto(7);
+}
+
+void tituloSeccion(const char titulo[]) {
+    colorTexto(11);
+    printf("\n  +--------------------------------------------------+\n");
+    printf("  | %-48.48s |\n", titulo);
+    printf("  +--------------------------------------------------+\n");
+    colorTexto(7);
 }
 
 void encabezado(char titulo[], char perfil[]) {
