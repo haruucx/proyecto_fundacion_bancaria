@@ -186,7 +186,13 @@ void menuMunicipios() {
 
     do {
         system("cls");
-        printf("1. Registrar\n2. Consultar\n3. Modificar\n4. Mostrar\n0. Regresar\n");
+        encabezado("GESTION DE MUNICIPIOS", "ADMINISTRADOR");
+        opcionMenu("1", "Registrar municipio");
+        opcionMenu("2", "Consultar municipio");
+        opcionMenu("3", "Modificar municipio");
+        opcionMenu("4", "Mostrar municipios");
+        opcionMenu("0", "Regresar");
+        pieMenu();
         op = leerOpcion();
 
         if (op != 0) {
