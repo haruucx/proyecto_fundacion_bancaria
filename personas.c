@@ -124,7 +124,7 @@ void listarPersonas(struct Persona v[], int n) {
     int i;
 
     if (n == 0) {
-        mensajeExito("No hay personas registradas.\n");
+        mensajeAviso("No hay personas registradas.\n");
     }
 
     for (i = 0; i < n; i++) {
