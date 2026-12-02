@@ -385,6 +385,7 @@ void menuAdministrador() {
         printf("  5. Gestion de municipios\n");
         printf("  6. Registrar donacion\n");
         printf("  7. Desglosar donaciones\n");
+        printf("  8. Porcentaje de apoyos por departamento\n");
         printf("  0. Regresar\n");
         printf("--------------------------------------------\n");
 
@@ -412,6 +413,10 @@ void menuAdministrador() {
                 break;
             case 7:
                 desglosarDonaciones(0);
+                system("pause");
+                break;
+            case 8:
+                porcentajeApoyosDepartamentos();
                 system("pause");
                 break;
             case 0:
@@ -467,6 +472,7 @@ void menuPublico() {
         printf("  1. Desglosar donaciones\n");
         printf("  2. Mostrar departamentos\n");
         printf("  3. Mostrar municipios\n");
+        printf("  4. Porcentaje de apoyos por departamento\n");
         printf("  0. Regresar\n");
         printf("--------------------------------------------\n");
 
@@ -483,6 +489,10 @@ void menuPublico() {
                 break;
             case 3:
                 listarMunicipios();
+                system("pause");
+                break;
+            case 4:
+                porcentajeApoyosDepartamentos();
                 system("pause");
                 break;
             case 0:
