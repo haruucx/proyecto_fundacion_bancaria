@@ -33,6 +33,7 @@ int buscarDonante(char tipo[], char documento[], char nombre[]) {
 }
 
 void registrarDonacion() {
+    tituloSeccion("REGISTRAR DONACION");
     struct Donacion v[MAX], d;
     struct Entidad entidades[MAX];
     char valor[13], nombre[60];
@@ -121,6 +122,7 @@ void registrarDonacion() {
 }
 
 void desglosarDonaciones(int publico) {
+    tituloSeccion("DESGLOSE DE DONACIONES");
     struct Donacion v[MAX];
     char nombre[60];
     long long total = 0;
@@ -203,6 +205,7 @@ static int buscarDepartamentoDonacion(char codigo[], char departamento[]) {
 }
 
 void porcentajeApoyosDepartamentos() {
+    tituloSeccion("ESTADISTICAS POR DEPARTAMENTO");
     struct Donacion donaciones[MAX];
     struct Departamento departamentos[MAX];
     long long totales[MAX] = {0};
