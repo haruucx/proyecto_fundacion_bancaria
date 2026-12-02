@@ -42,11 +42,11 @@ void registrarEmpresa(struct Empresa v[], int n) {
         return;
     }
 
-    if (!leer("Ingrese la razon social: ", e.razonSocial, 60)) {
+    if (!leerTexto("Ingrese la razon social: ", e.razonSocial, 60)) {
         return;
     }
 
-    if (!leer("Ingrese el sector economico: ", e.sector, 40)) {
+    if (!leerTexto("Ingrese el sector economico: ", e.sector, 40)) {
         return;
     }
 
@@ -100,12 +100,12 @@ void modificarEmpresa(struct Empresa v[], int n) {
 
     switch (op) {
         case 1:
-            if (leer("Ingrese la razon social: ", v[pos].razonSocial, 60)) {
+            if (leerTexto("Ingrese la razon social: ", v[pos].razonSocial, 60)) {
                 guardarEmpresas(v, n);
             }
             break;
         case 2:
-            if (leer("Ingrese el sector economico: ", v[pos].sector, 40)) {
+            if (leerTexto("Ingrese el sector economico: ", v[pos].sector, 40)) {
                 guardarEmpresas(v, n);
             }
             break;

@@ -44,7 +44,7 @@ void registrarDonacion() {
     struct Donacion d;
     char valor[13];
     char nombre[60];
-    int n, op, existe;
+    int i, n, op, existe;
 
     avisoCancelar();
 
@@ -62,6 +62,14 @@ void registrarDonacion() {
 
     /* Como las donaciones no se eliminan, el consecutivo no se repite */
     snprintf(d.codigo, 15, "DON%03d", n + 1);
+
+    for (i = 0; i < n; i++) {
+        if (iguales(v[i].codigo, d.codigo)) {
+            printf("El codigo %s ya existe. Revise donaciones.txt\n", d.codigo);
+            return;
+        }
+    }
+
     printf("\nCodigo de la donacion: %s\n", d.codigo);
 
     printf("\nTipo de donante\n1. Persona\n2. Empresa\n0. Cancelar\n");
@@ -103,19 +111,11 @@ void registrarDonacion() {
         return;
     }
 
-    do {
-        if (!leerNumero("Ingrese el valor (sin puntos ni comas): ", valor, 13)) {
-            return;
-        }
+    if (!leerValor("Ingrese el valor (sin puntos ni comas): ", valor, 13, &d.valor)) {
+        return;
+    }
 
-        d.valor = atoll(valor);
-
-        if (d.valor <= 0) {
-            printf("El valor debe ser mayor que cero.\n");
-        }
-    } while (d.valor <= 0);
-
-    if (!leer("Ingrese el concepto: ", d.concepto, 100)) {
+    if (!leerTexto("Ingrese el concepto: ", d.concepto, 100)) {
         return;
     }
 

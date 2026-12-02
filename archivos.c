@@ -395,6 +395,7 @@ int cargarDonaciones(struct Donacion v[]) {
     struct Donacion d;
     char valor[20];
     int n = 0;
+    int i, repetido = 0;
     int estado;
     FILE *archivo = fopen("donaciones.txt", "r");
 
@@ -411,9 +412,24 @@ int cargarDonaciones(struct Donacion v[]) {
             leerCampo(archivo, d.documento, 20) != 1 ||
             leerCampo(archivo, valor, 20) != 1 ||
             leerCampo(archivo, d.concepto, 100) != 1 ||
-            !soloNumeros(valor) || atoll(valor) <= 0) {
+            !soloNumeros(valor) || atoll(valor) <= 0 ||
+            !codigoValido(d.codigo, "DON", 3) || !fechaValida(d.fecha) ||
+            (!iguales(d.tipo, "P") && !iguales(d.tipo, "E")) ||
+            !soloNumeros(d.documento)) {
             estado = -1;
         } else {
+            repetido = 0;
+
+            for (i = 0; i < n; i++) {
+                if (iguales(v[i].codigo, d.codigo)) {
+                    repetido = 1;
+                }
+            }
+        }
+
+        if (estado == 1 && repetido == 1) {
+            estado = -1;
+        } else if (estado == 1) {
             d.valor = atoll(valor);
             v[n] = d;
             n++;

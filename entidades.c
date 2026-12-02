@@ -43,7 +43,7 @@ void registrarEntidad(struct Entidad v[], int n) {
         return;
     }
 
-    if (!leer("Ingrese el nombre de la entidad: ", e.nombre, 60)) {
+    if (!leerTexto("Ingrese el nombre de la entidad: ", e.nombre, 60)) {
         return;
     }
 
@@ -51,7 +51,7 @@ void registrarEntidad(struct Entidad v[], int n) {
         return;
     }
 
-    if (!leer("Ingrese el tipo de ayuda: ", e.tipoAyuda, 50)) {
+    if (!leerTexto("Ingrese el tipo de ayuda: ", e.tipoAyuda, 50)) {
         return;
     }
 
@@ -104,7 +104,7 @@ void modificarEntidad(struct Entidad v[], int n) {
 
     switch (op) {
         case 1:
-            if (leer("Ingrese el nombre de la entidad: ", v[pos].nombre, 60)) {
+            if (leerTexto("Ingrese el nombre de la entidad: ", v[pos].nombre, 60)) {
                 guardarEntidades(v, n);
             }
             break;
@@ -114,7 +114,7 @@ void modificarEntidad(struct Entidad v[], int n) {
             }
             break;
         case 3:
-            if (leer("Ingrese el tipo de ayuda: ", v[pos].tipoAyuda, 50)) {
+            if (leerTexto("Ingrese el tipo de ayuda: ", v[pos].tipoAyuda, 50)) {
                 guardarEntidades(v, n);
             }
             break;

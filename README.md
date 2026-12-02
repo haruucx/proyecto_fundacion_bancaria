@@ -95,12 +95,27 @@ Cada dato va en **una línea**, en este orden y sin líneas vacías:
 
 </details>
 
+<details>
+<summary><b>✅ Validaciones (versión 7)</b></summary>
+
+- Cédulas, NIT, teléfonos y códigos de departamento/municipio: solo números.
+- Nombres de personas, representantes, departamentos y municipios: solo letras (con tildes y ñ) y espacios.
+- Razón social, sector, nombre de entidad, tipo de ayuda y concepto: deben contener letras.
+- Códigos de donación: formato `DON` + 3 dígitos (ej. `DON023`), validado también al leer `donaciones.txt`.
+- Valores monetarios: solo dígitos, mayores que cero (sin letras, signos ni negativos).
+- Fechas: formato `AAAA-MM-DD`, existentes (incluye años bisiestos), desde 1900 y no posteriores a hoy.
+- Identificadores (cédula, NIT, códigos): no se permiten duplicados.
+- El donante debe existir y corresponder al tipo elegido (persona → cédula, empresa → NIT).
+
+</details>
+
 ## 📌 Estado
 
 - [x] Personas, empresas donantes y entidades beneficiarias
 - [x] Departamentos y municipios
 - [x] Donaciones y total recaudado
 - [x] Cancelación de operaciones
+- [x] Validaciones de datos (versión 7)
 - [ ] Inicio de sesión con usuario y contraseña
 - [ ] Entregas de recursos
 - [ ] Control de saldo, informes y estadísticas

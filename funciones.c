@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include "funciones.h"
 #include "personas.h"
 #include "empresas.h"
@@ -91,13 +92,16 @@ int soloNumeros(char texto[]) {
     return 1;
 }
 
+/* Solo letras y espacios. Los caracteres con tilde o enie (bytes no ASCII)
+   se aceptan como letras, asi "Jose Munoz" y "Jose Munoz" con tildes son validos */
 int soloLetras(char texto[]) {
     int i;
     int letras = 0;
 
     for (i = 0; texto[i] != '\0'; i++) {
         if ((texto[i] >= 'a' && texto[i] <= 'z') ||
-            (texto[i] >= 'A' && texto[i] <= 'Z')) {
+            (texto[i] >= 'A' && texto[i] <= 'Z') ||
+            (unsigned char)texto[i] >= 128) {
             letras++;
         } else if (texto[i] != ' ') {
             return 0;
@@ -157,6 +161,88 @@ int leerNombre(char mensaje[], char destino[], int tam) {
     return 1;
 }
 
+/* Retorna 1 si el texto tiene al menos una letra */
+int hayLetra(char texto[]) {
+    int i;
+
+    for (i = 0; texto[i] != '\0'; i++) {
+        if ((texto[i] >= 'a' && texto[i] <= 'z') ||
+            (texto[i] >= 'A' && texto[i] <= 'Z') ||
+            (unsigned char)texto[i] >= 128) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/* Texto descriptivo (razon social, sector, tipo de ayuda, concepto...).
+   Permite numeros y signos, pero debe contener al menos una letra */
+int leerTexto(char mensaje[], char destino[], int tam) {
+    int valido;
+
+    do {
+        if (!leer(mensaje, destino, tam)) {
+            return 0;
+        }
+
+        valido = hayLetra(destino);
+        if (valido == 0) {
+            printf("Ingrese un texto valido: debe contener letras.\n");
+        }
+    } while (valido == 0);
+
+    return 1;
+}
+
+/* Valor monetario: solo digitos, mayor que cero, sin letras ni negativos */
+int leerValor(char mensaje[], char destino[], int tam, long long *valor) {
+    int valido;
+
+    do {
+        valido = 0;
+
+        if (!leer(mensaje, destino, tam)) {
+            return 0;
+        }
+
+        if (destino[0] == '-') {
+            printf("El valor no puede ser negativo.\n");
+        } else if (!soloNumeros(destino)) {
+            printf("Ingrese solamente numeros, sin letras, puntos ni comas.\n");
+        } else if (atoll(destino) <= 0) {
+            printf("El valor debe ser mayor que cero.\n");
+        } else {
+            valido = 1;
+        }
+    } while (valido == 0);
+
+    *valor = atoll(destino);
+    return 1;
+}
+
+/* Valida un codigo con el formato PREFIJO + digitos, por ejemplo DON023 */
+int codigoValido(char codigo[], char prefijo[], int digitos) {
+    int i;
+    int largoPrefijo = strlen(prefijo);
+
+    if ((int)strlen(codigo) != largoPrefijo + digitos) {
+        return 0;
+    }
+
+    if (strncmp(codigo, prefijo, largoPrefijo) != 0) {
+        return 0;
+    }
+
+    for (i = largoPrefijo; codigo[i] != '\0'; i++) {
+        if (codigo[i] < '0' || codigo[i] > '9') {
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
 /* Valida el formato AAAA-MM-DD y que la fecha exista */
 int fechaValida(char fecha[]) {
     int dias[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
@@ -176,7 +262,7 @@ int fechaValida(char fecha[]) {
     mes = atoi(fecha + 5);
     dia = atoi(fecha + 8);
 
-    if (anio < 1 || mes < 1 || mes > 12) {
+    if (anio < 1900 || mes < 1 || mes > 12) {
         return 0;
     }
 
@@ -185,6 +271,21 @@ int fechaValida(char fecha[]) {
     }
 
     return dia >= 1 && dia <= dias[mes - 1];
+}
+
+/* Retorna 1 si la fecha (ya valida) no es posterior a hoy.
+   Como AAAA-MM-DD, comparar el texto equivale a comparar las fechas */
+int fechaNoFutura(char fecha[]) {
+    char hoy[11];
+    time_t t = time(NULL);
+    struct tm *ahora = localtime(&t);
+
+    if (ahora == NULL) {
+        return 1;
+    }
+
+    strftime(hoy, sizeof(hoy), "%Y-%m-%d", ahora);
+    return strcmp(fecha, hoy) <= 0;
 }
 
 int leerFecha(char mensaje[], char destino[]) {
@@ -199,6 +300,9 @@ int leerFecha(char mensaje[], char destino[]) {
 
         if (valida == 0) {
             printf("Fecha no valida. Use AAAA-MM-DD.\n");
+        } else if (!fechaNoFutura(destino)) {
+            printf("La fecha no puede ser posterior a hoy.\n");
+            valida = 0;
         }
     } while (valida == 0);
 
