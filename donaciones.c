@@ -63,7 +63,10 @@ void registrarDonacion() {
 
     snprintf(d.codigo, 15, "DON%03d", mayor + 1);
     mensajeInfo("\nCodigo de la donacion: %s\n", d.codigo);
-    printf("\nTipo de donante\n1. Persona\n2. Empresa\n0. Cancelar\n");
+    tituloSeccion("TIPO DE DONANTE");
+    opcionMenu("1", "Persona");
+    opcionMenu("2", "Empresa");
+    opcionMenu("0", "Cancelar");
     op = leerOpcion();
 
     if (op == 0) return;
