@@ -19,6 +19,8 @@ int codigoValido(char codigo[], char prefijo[], int digitos);
 int fechaNoFutura(char fecha[]);
 int fechaValida(char fecha[]);
 int leerFecha(char mensaje[], char destino[]);
+int leerClave(char clave[], int tam);
+int iniciarSesion();
 void menuPrincipal();
 
 #endif
