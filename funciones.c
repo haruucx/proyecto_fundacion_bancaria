@@ -3,6 +3,7 @@
 #include <string.h>
 #include <time.h>
 #include <conio.h>
+#include <windows.h>
 #include "funciones.h"
 #include "personas.h"
 #include "empresas.h"
@@ -370,24 +371,55 @@ int leerFecha(char mensaje[], char destino[]) {
     return 1;
 }
 
+void colorTexto(int color) {
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
+}
+
+void encabezado(char titulo[], char perfil[]) {
+    colorTexto(11);
+    printf("\n  +--------------------------------------------------+\n");
+    printf("  |          FUNDACION COLOMBIA SOLIDARIA            |\n");
+    printf("  |       Gestion de donaciones y ayudas             |\n");
+    printf("  +--------------------------------------------------+\n");
+    colorTexto(15);
+    printf("\n  %s\n", titulo);
+    colorTexto(8);
+    printf("  Perfil: %s                                      VERSION 9\n", perfil);
+    printf("  ----------------------------------------------------\n");
+    colorTexto(7);
+}
+
+void opcionMenu(char numero[], char descripcion[]) {
+    colorTexto(11);
+    printf("  [%s]", numero);
+    colorTexto(7);
+    printf("  %s\n", descripcion);
+}
+
+void pieMenu() {
+    colorTexto(8);
+    printf("  ----------------------------------------------------\n");
+    colorTexto(14);
+    printf("  Seleccione una opcion\n");
+    colorTexto(7);
+}
+
 void menuAdministrador() {
     int op;
 
     do {
         system("cls");
-        printf("\n============================================\n");
-        printf("              ADMINISTRADOR\n");
-        printf("============================================\n");
-        printf("  1. Gestion de personas\n");
-        printf("  2. Gestion de empresas donantes\n");
-        printf("  3. Gestion de entidades beneficiarias\n");
-        printf("  4. Gestion de departamentos\n");
-        printf("  5. Gestion de municipios\n");
-        printf("  6. Registrar donacion\n");
-        printf("  7. Desglosar donaciones\n");
-        printf("  8. Porcentaje de apoyos por departamento\n");
-        printf("  0. Regresar\n");
-        printf("--------------------------------------------\n");
+        encabezado("MENU DE ADMINISTRADOR", "ADMINISTRADOR");
+        opcionMenu("01", "Gestion de personas");
+        opcionMenu("02", "Gestion de empresas donantes");
+        opcionMenu("03", "Gestion de entidades beneficiarias");
+        opcionMenu("04", "Gestion de departamentos");
+        opcionMenu("05", "Gestion de municipios");
+        opcionMenu("06", "Registrar donacion");
+        opcionMenu("07", "Desglosar donaciones");
+        opcionMenu("08", "Porcentaje de apoyos por departamento");
+        opcionMenu("00", "Cerrar sesion");
+        pieMenu();
 
         op = leerOpcion();
 
@@ -433,13 +465,11 @@ void menuContador() {
 
     do {
         system("cls");
-        printf("\n============================================\n");
-        printf("                CONTADOR\n");
-        printf("============================================\n");
-        printf("  1. Registrar donacion\n");
-        printf("  2. Desglosar donaciones\n");
-        printf("  0. Regresar\n");
-        printf("--------------------------------------------\n");
+        encabezado("MENU DE CONTADOR", "CONTADOR");
+        opcionMenu("01", "Registrar donacion");
+        opcionMenu("02", "Desglosar donaciones");
+        opcionMenu("00", "Cerrar sesion");
+        pieMenu();
 
         op = leerOpcion();
 
@@ -466,15 +496,13 @@ void menuPublico() {
 
     do {
         system("cls");
-        printf("\n============================================\n");
-        printf("             CONSULTA PUBLICA\n");
-        printf("============================================\n");
-        printf("  1. Desglosar donaciones\n");
-        printf("  2. Mostrar departamentos\n");
-        printf("  3. Mostrar municipios\n");
-        printf("  4. Porcentaje de apoyos por departamento\n");
-        printf("  0. Regresar\n");
-        printf("--------------------------------------------\n");
+        encabezado("MENU DE CONSULTA PUBLICA", "CONSULTA PUBLICA");
+        opcionMenu("01", "Desglosar donaciones");
+        opcionMenu("02", "Mostrar departamentos");
+        opcionMenu("03", "Mostrar municipios");
+        opcionMenu("04", "Porcentaje de apoyos por departamento");
+        opcionMenu("00", "Salir de consulta");
+        pieMenu();
 
         op = leerOpcion();
 
@@ -539,10 +567,17 @@ int iniciarSesion() {
 
     for (intento = 1; intento <= 3; intento++) {
         system("cls");
-        printf("============================================\n");
-        printf("       FUNDACION COLOMBIA SOLIDARIA\n");
-        printf("============================================\n");
-        printf("Ingrese el usuario: ");
+        colorTexto(11);
+        printf("\n  +--------------------------------------------------+\n");
+        printf("  |          FUNDACION COLOMBIA SOLIDARIA            |\n");
+        printf("  |       Sistema de gestion humanitaria             |\n");
+        printf("  +--------------------------------------------------+\n");
+        colorTexto(15);
+        printf("\n  INICIO DE SESION\n");
+        colorTexto(8);
+        printf("  VERSION 9\n\n");
+        colorTexto(7);
+        printf("  Usuario: ");
         scanf("%29s", usuario);
 
         if (!leerClave(clave, 30)) {
@@ -566,7 +601,7 @@ int iniciarSesion() {
 void menuPrincipal() {
     int perfil;
 
-    system("color 0B");
+    system("color 07");
 
     do {
         perfil = iniciarSesion();
