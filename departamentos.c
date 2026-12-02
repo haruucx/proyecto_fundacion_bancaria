@@ -27,7 +27,7 @@ void registrarDepartamento(struct Departamento v[], int n) {
     avisoCancelar();
 
     if (n == MAX) {
-        printf("No hay espacio para mas departamentos.\n");
+        mensajeAviso("No hay espacio para mas departamentos.\n");
         return;
     }
 
@@ -36,7 +36,7 @@ void registrarDepartamento(struct Departamento v[], int n) {
     }
 
     if (posicionDepartamento(v, n, d.codigo) != -1) {
-        printf("El codigo ya esta registrado.\n");
+        mensajeError("El codigo ya esta registrado.\n");
         return;
     }
 
@@ -61,7 +61,7 @@ void consultarDepartamento(struct Departamento v[], int n) {
     pos = posicionDepartamento(v, n, codigo);
 
     if (pos == -1) {
-        printf("Departamento no encontrado.\n");
+        mensajeError("Departamento no encontrado.\n");
     } else {
         mostrarDepartamento(v[pos]);
     }
@@ -81,7 +81,7 @@ void modificarDepartamento(struct Departamento v[], int n) {
     pos = posicionDepartamento(v, n, codigo);
 
     if (pos == -1) {
-        printf("Departamento no encontrado.\n");
+        mensajeError("Departamento no encontrado.\n");
         return;
     }
 
@@ -100,9 +100,9 @@ void mostrarDepartamentos() {
     n = cargarDepartamentos(v);
 
     if (n == -1) {
-        printf("Error en departamentos.txt\n");
+        mensajeError("Error en departamentos.txt\n");
     } else if (n == 0) {
-        printf("No hay departamentos registrados.\n");
+        mensajeExito("No hay departamentos registrados.\n");
     }
 
     for (i = 0; i < n; i++) {
@@ -129,7 +129,7 @@ void menuDepartamentos() {
             n = cargarDepartamentos(v);
 
             if (n == -1) {
-                printf("Error en departamentos.txt\n");
+                mensajeError("Error en departamentos.txt\n");
             } else {
                 switch (op) {
                     case 1:
@@ -145,7 +145,7 @@ void menuDepartamentos() {
                         mostrarDepartamentos();
                         break;
                     default:
-                        printf("Opcion no valida.\n");
+                        mensajeError("Opcion no valida.\n");
                 }
             }
 
