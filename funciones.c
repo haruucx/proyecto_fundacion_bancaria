@@ -20,7 +20,9 @@ void leerLinea(char mensaje[], char destino[], int tam) {
     int i, largo, c;
 
     do {
+        colorTexto(11);
         printf("%s", mensaje);
+        colorTexto(7);
         if (scanf(" %199[^\n]", texto) != 1) {
             /* Fin de la entrada: se trata como "0" (cancelar/regresar)
                para que el programa termine ordenadamente */
@@ -66,7 +68,7 @@ int leer(char mensaje[], char destino[], int tam) {
 }
 
 void avisoCancelar() {
-    printf("\n(Escriba 0 y presione Enter para cancelar)\n");
+    mensajeAviso("(Escriba 0 y presione Enter para cancelar)\n");
 }
 
 int iguales(char a[], char b[]) {
@@ -272,7 +274,7 @@ int leerValor(char mensaje[], char destino[], int tam, long long *valor) {
         } else if (!soloNumeros(destino)) {
             mensajeError("Ingrese solamente numeros, sin letras, puntos ni comas.\n");
         } else if ((int)strlen(destino) > MAX_DIGITOS_VALOR) {
-            mensajeAviso("El valor es demasiado grande (maximo %d digitos).\n", MAX_DIGITOS_VALOR);
+            mensajeError("El valor es demasiado grande (maximo %d digitos).\n", MAX_DIGITOS_VALOR);
         } else if (!valorValido(destino)) {
             printf("El valor debe ser mayor que cero.\n");
         } else {
@@ -583,7 +585,9 @@ void menuPublico() {
 int leerClave(char clave[], int tam) {
     int c, i = 0;
 
+    colorTexto(11);
     printf("Ingrese la clave: ");
+    colorTexto(7);
 
     while (1) {
         c = getch();
