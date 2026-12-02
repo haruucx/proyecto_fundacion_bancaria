@@ -139,7 +139,13 @@ void menuEmpresas() {
 
     do {
         system("cls");
-        printf("1. Registrar\n2. Consultar\n3. Modificar\n4. Listar\n0. Regresar\n");
+        encabezado("GESTION DE EMPRESAS DONANTES", "ADMINISTRADOR");
+        opcionMenu("1", "Registrar empresa");
+        opcionMenu("2", "Consultar empresa");
+        opcionMenu("3", "Modificar empresa");
+        opcionMenu("4", "Listar empresas");
+        opcionMenu("0", "Regresar");
+        pieMenu();
         op = leerOpcion();
 
         if (op != 0) {
