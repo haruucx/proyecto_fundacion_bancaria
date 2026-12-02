@@ -25,6 +25,7 @@ void mostrarEntidad(struct Entidad e) {
 }
 
 void registrarEntidad(struct Entidad v[], int n) {
+    tituloSeccion("REGISTRAR ENTIDAD");
     struct Entidad e;
 
     avisoCancelar();
@@ -63,6 +64,7 @@ void registrarEntidad(struct Entidad v[], int n) {
 }
 
 void consultarEntidad(struct Entidad v[], int n) {
+    tituloSeccion("CONSULTAR ENTIDAD");
     char nit[20];
     int pos;
 
@@ -82,6 +84,7 @@ void consultarEntidad(struct Entidad v[], int n) {
 }
 
 void modificarEntidad(struct Entidad v[], int n) {
+    tituloSeccion("MODIFICAR ENTIDAD");
     char nit[20];
     int pos, op;
 
@@ -136,6 +139,7 @@ void modificarEntidad(struct Entidad v[], int n) {
 }
 
 void listarEntidades(struct Entidad v[], int n) {
+    tituloSeccion("LISTADO DE ENTIDADES");
     int i;
 
     if (n == 0) {
