@@ -74,6 +74,7 @@ int leerDepartamento(char destino[]) {
 }
 
 void registrarMunicipio(struct Municipio v[], int n) {
+    tituloSeccion("REGISTRAR MUNICIPIO");
     struct Municipio m;
 
     avisoCancelar();
@@ -105,6 +106,7 @@ void registrarMunicipio(struct Municipio v[], int n) {
 }
 
 void consultarMunicipio(struct Municipio v[], int n) {
+    tituloSeccion("CONSULTAR MUNICIPIO");
     char codigo[10];
     int pos;
 
@@ -125,6 +127,7 @@ void consultarMunicipio(struct Municipio v[], int n) {
 
 /* El codigo no se modifica porque otros registros lo utilizan */
 void modificarMunicipio(struct Municipio v[], int n) {
+    tituloSeccion("MODIFICAR MUNICIPIO");
     char codigo[10];
     int pos, op;
 
@@ -167,6 +170,7 @@ void modificarMunicipio(struct Municipio v[], int n) {
 }
 
 void listarMunicipios() {
+    tituloSeccion("LISTADO DE MUNICIPIOS");
     struct Municipio v[MAX];
     int i, n;
 
