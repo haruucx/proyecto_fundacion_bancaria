@@ -22,6 +22,7 @@ void mostrarDepartamento(struct Departamento d) {
 }
 
 void registrarDepartamento(struct Departamento v[], int n) {
+    tituloSeccion("REGISTRAR DEPARTAMENTO");
     struct Departamento d;
 
     avisoCancelar();
@@ -49,6 +50,7 @@ void registrarDepartamento(struct Departamento v[], int n) {
 }
 
 void consultarDepartamento(struct Departamento v[], int n) {
+    tituloSeccion("CONSULTAR DEPARTAMENTO");
     char codigo[10];
     int pos;
 
@@ -69,6 +71,7 @@ void consultarDepartamento(struct Departamento v[], int n) {
 
 /* El codigo no se modifica porque los municipios lo utilizan */
 void modificarDepartamento(struct Departamento v[], int n) {
+    tituloSeccion("MODIFICAR DEPARTAMENTO");
     char codigo[10];
     int pos;
 
@@ -94,6 +97,7 @@ void modificarDepartamento(struct Departamento v[], int n) {
 }
 
 void mostrarDepartamentos() {
+    tituloSeccion("LISTADO DE DEPARTAMENTOS");
     struct Departamento v[MAX];
     int i, n;
 
