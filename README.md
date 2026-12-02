@@ -388,3 +388,220 @@ Esta sección describe el código disponible en la rama `v7`; no representa func
 6. Después de modificar el código, compila todos los módulos juntos y prueba registro, consulta, modificación, cancelación y lectura de archivos.
 
 **Nota de alcance:** esta guía se elaboró a partir de los archivos fuente de la rama `v7`. La documentación describe las funciones encontradas en el código; no afirma que los módulos pendientes estén implementados ni que se haya ejecutado una prueba de compilación durante la elaboración de esta guía.
+
+
+---
+
+## 14. Catálogo exhaustivo de funciones del código fuente
+
+Este apartado enumera **todas las funciones definidas en los archivos fuente `.c` de esta rama**, incluidas las funciones auxiliares declaradas como `static`. Se incluyen también sus parámetros para que se puedan localizar directamente en el código. Las funciones de la biblioteca estándar de C (`printf`, `fopen`, `strlen`, etc.) se explican por separado en la sección 15.
+
+### 14.1 `main.c`
+
+| Función y parámetros | Descripción |
+|---|---|
+| `int main()` | Punto de entrada del programa. Llama a `menuPrincipal()` y retorna 0 al terminar. |
+
+### 14.2 `funciones.c`
+
+| Función y parámetros | Descripción |
+|---|---|
+| `void leerLinea(char mensaje[], char destino[], int tam)` | Lee una línea, comprueba que quepa en el arreglo destino y gestiona el fin de entrada. |
+| `int leer(char mensaje[], char destino[], int tam)` | Utiliza `leerLinea`; si el usuario escribe `0`, cancela y retorna 0. Si acepta el dato, lo copia y retorna 1. |
+| `void avisoCancelar()` | Imprime la indicación para cancelar escribiendo 0. |
+| `int iguales(char a[], char b[])` | Compara dos cadenas y retorna 1 cuando son iguales, o 0 cuando son diferentes. |
+| `int soloNumeros(char texto[])` | Retorna 1 si la cadena no está vacía y todos sus caracteres son dígitos. |
+| `int letraEspecial(char texto[], int i)` | Reconoce en la posición indicada letras acentuadas, ñ y ü en las codificaciones contempladas. Retorna 1 o 2 según los bytes ocupados; 0 si no reconoce una letra especial. |
+| `int hayLetra(char texto[])` | Retorna 1 si encuentra al menos una letra, incluyendo las letras especiales reconocidas. |
+| `int soloLetras(char texto[])` | Retorna 1 si el texto contiene únicamente letras reconocidas y espacios, y al menos una letra. |
+| `int leerOpcion()` | Lee una opción de menú de un solo dígito. Retorna -1 si la entrada no cumple ese formato. |
+| `int leerNumero(char mensaje[], char destino[], int tam)` | Solicita un dato numérico. Repite la lectura hasta recibir dígitos o una cancelación. |
+| `int leerNombre(char mensaje[], char destino[], int tam)` | Solicita un nombre formado por letras reconocidas y espacios. |
+| `int leerTexto(char mensaje[], char destino[], int tam)` | Solicita un texto descriptivo que debe contener al menos una letra; admite números y signos. |
+| `int valorValido(char texto[])` | Comprueba que el valor contenga dígitos, sea mayor que cero y tenga máximo 12 dígitos. |
+| `int leerValor(char mensaje[], char destino[], int tam, long long *valor)` | Solicita un valor monetario, lo valida y lo convierte a `long long` mediante el puntero recibido. |
+| `int codigoValido(char codigo[], char prefijo[], int digitos)` | Verifica que el código tenga el prefijo indicado y la cantidad exacta de dígitos. |
+| `int fechaValida(char fecha[])` | Comprueba el formato AAAA-MM-DD y la existencia de la fecha, incluidos los años bisiestos. |
+| `int fechaNoFutura(char fecha[])` | Compara la fecha recibida con la fecha actual y retorna 1 si no es futura. |
+| `int leerFecha(char mensaje[], char destino[])` | Solicita una fecha válida y no posterior al día actual. |
+| `void menuAdministrador()` | Presenta las opciones de gestión del administrador y dirige a los módulos correspondientes. |
+| `void menuContador()` | Presenta las opciones de registro y desglose de donaciones para el contador. |
+| `void menuPublico()` | Presenta las opciones de consulta pública de donaciones, departamentos y municipios. |
+| `void menuPrincipal()` | Presenta los perfiles disponibles y controla el ciclo del menú inicial. |
+
+### 14.3 `archivos.c`
+
+Las seis funciones que comienzan por `repetido` son auxiliares privadas: tienen el modificador `static`, por lo que solo se pueden utilizar dentro de `archivos.c`.
+
+| Función y parámetros | Descripción |
+|---|---|
+| `static int repetidoPersona(struct Persona v[], int n, char k[])` | Recorre las personas cargadas y comprueba si la cédula `k` ya aparece. |
+| `static int repetidoEmpresa(struct Empresa v[], int n, char k[])` | Comprueba si el NIT `k` ya aparece entre las empresas cargadas. |
+| `static int repetidoEntidad(struct Entidad v[], int n, char k[])` | Comprueba si el NIT `k` ya aparece entre las entidades cargadas. |
+| `static int repetidoDepartamento(struct Departamento v[], int n, char k[])` | Comprueba si el código `k` ya aparece entre los departamentos cargados. |
+| `static int repetidoMunicipio(struct Municipio v[], int n, char k[])` | Comprueba si el código `k` ya aparece entre los municipios cargados. |
+| `static int repetidoDonacion(struct Donacion v[], int n, char k[])` | Comprueba si el código `k` ya aparece entre las donaciones cargadas. |
+| `int leerCampo(FILE *archivo, char destino[], int tam)` | Lee una línea del archivo, elimina CR/LF y comprueba que el campo no esté vacío ni exceda el tamaño permitido. Retorna 1 si lee, 0 al finalizar y -1 si el campo es inválido. |
+| `int existeDepartamento(char codigo[])` | Busca el código en `departamentos.txt` y retorna si lo encuentra. |
+| `int existeMunicipio(char codigo[])` | Busca el código en `municipios.txt`; retorna -1 si no puede abrir el archivo. |
+| `void mostrarMunicipios()` | Lee y muestra el código y nombre de cada municipio disponible. |
+| `int leerMunicipio(char destino[])` | Muestra los municipios y solicita un código existente; permite cancelar. |
+| `int cargarPersonas(struct Persona v[])` | Carga personas en el arreglo, valida campos, municipio y cédulas repetidas. Retorna cantidad o -1 si detecta datos inválidos. |
+| `void agregarPersona(struct Persona p)` | Añade los campos de una persona al final de `personas.txt`. |
+| `void guardarPersonas(struct Persona v[], int n)` | Sobrescribe `personas.txt` con los primeros `n` elementos del arreglo. |
+| `int cargarEntidades(struct Entidad v[])` | Carga entidades, valida sus campos, municipio y NIT repetidos. |
+| `void agregarEntidad(struct Entidad e)` | Añade una entidad al final de `entidades.txt`. |
+| `void guardarEntidades(struct Entidad v[], int n)` | Sobrescribe `entidades.txt` con las entidades del arreglo. |
+| `int cargarDepartamentos(struct Departamento v[])` | Carga departamentos y comprueba código, nombre y códigos duplicados. |
+| `void guardarDepartamentos(struct Departamento v[], int n)` | Sobrescribe `departamentos.txt` con los departamentos del arreglo. |
+| `int cargarMunicipios(struct Municipio v[])` | Carga municipios y comprueba código, nombre, departamento existente y códigos duplicados. |
+| `void guardarMunicipios(struct Municipio v[], int n)` | Sobrescribe `municipios.txt` con los municipios del arreglo. |
+| `int cargarEmpresas(struct Empresa v[])` | Carga empresas y comprueba NIT, razón social, sector, municipio y NIT duplicados. |
+| `void agregarEmpresa(struct Empresa e)` | Añade una empresa al final de `empresas.txt`. |
+| `void guardarEmpresas(struct Empresa v[], int n)` | Sobrescribe `empresas.txt` con las empresas del arreglo. |
+| `int cargarDonaciones(struct Donacion v[])` | Carga donaciones y valida código, fecha, tipo, documento, valor, concepto y códigos repetidos. |
+| `void agregarDonacion(struct Donacion d)` | Añade una donación al final de `donaciones.txt`. |
+
+### 14.4 `personas.c`
+
+| Función y parámetros | Descripción |
+|---|---|
+| `int posicionPersona(struct Persona v[], int n, char cedula[])` | Busca una cédula en el arreglo y retorna su índice; retorna -1 si no la encuentra. |
+| `void mostrarPersona(struct Persona p)` | Imprime cédula, nombre, municipio y teléfono. |
+| `void registrarPersona(struct Persona v[], int n)` | Solicita los datos, valida cédula única, nombre, municipio y teléfono y guarda el registro. |
+| `void consultarPersona(struct Persona v[], int n)` | Solicita una cédula, busca la persona y muestra sus datos si existe. |
+| `void modificarPersona(struct Persona v[], int n)` | Busca por cédula y permite modificar nombre, municipio o teléfono. |
+| `void listarPersonas(struct Persona v[], int n)` | Recorre el arreglo y muestra todas las personas cargadas. |
+| `void menuPersonas()` | Carga los registros y controla las opciones del módulo de personas. |
+
+### 14.5 `empresas.c`
+
+| Función y parámetros | Descripción |
+|---|---|
+| `int posicionEmpresa(struct Empresa v[], int n, char nit[])` | Busca una empresa por NIT y retorna su índice; -1 si no existe. |
+| `void mostrarEmpresa(struct Empresa e)` | Imprime NIT, razón social, sector y municipio. |
+| `void registrarEmpresa(struct Empresa v[], int n)` | Solicita y valida los datos de una empresa donante y evita NIT duplicados. |
+| `void consultarEmpresa(struct Empresa v[], int n)` | Busca una empresa por NIT y muestra su información. |
+| `void modificarEmpresa(struct Empresa v[], int n)` | Busca por NIT y permite modificar los campos editables de la empresa. |
+| `void listarEmpresas(struct Empresa v[], int n)` | Recorre y muestra las empresas cargadas. |
+| `void menuEmpresas()` | Carga las empresas y controla las opciones del módulo. |
+
+### 14.6 `entidades.c`
+
+| Función y parámetros | Descripción |
+|---|---|
+| `int posicionEntidad(struct Entidad v[], int n, char nit[])` | Busca una entidad por NIT y retorna su índice; -1 si no existe. |
+| `void mostrarEntidad(struct Entidad e)` | Imprime NIT, nombre, municipio, tipo de ayuda y representante. |
+| `void registrarEntidad(struct Entidad v[], int n)` | Solicita y valida los datos de una entidad beneficiaria; evita NIT duplicados. |
+| `void consultarEntidad(struct Entidad v[], int n)` | Busca una entidad por NIT y muestra su información. |
+| `void modificarEntidad(struct Entidad v[], int n)` | Permite modificar nombre, municipio, tipo de ayuda o representante. |
+| `void listarEntidades(struct Entidad v[], int n)` | Recorre y muestra las entidades cargadas. |
+| `void menuEntidades()` | Carga las entidades y controla las opciones del módulo. |
+
+### 14.7 `departamentos.c`
+
+| Función y parámetros | Descripción |
+|---|---|
+| `int posicionDepartamento(struct Departamento v[], int n, char codigo[])` | Busca un departamento por código y retorna su índice; -1 si no existe. |
+| `void mostrarDepartamento(struct Departamento d)` | Imprime el código y nombre del departamento. |
+| `void registrarDepartamento(struct Departamento v[], int n)` | Solicita código y nombre, evita códigos repetidos y guarda el nuevo departamento. |
+| `void consultarDepartamento(struct Departamento v[], int n)` | Busca un departamento por código y muestra sus datos. |
+| `void modificarDepartamento(struct Departamento v[], int n)` | Modifica el nombre del departamento; conserva el código utilizado por los municipios. |
+| `void mostrarDepartamentos()` | Carga y muestra todos los departamentos registrados. |
+| `void menuDepartamentos()` | Carga los departamentos y controla las opciones del módulo. |
+
+### 14.8 `municipios.c`
+
+| Función y parámetros | Descripción |
+|---|---|
+| `int posicionMunicipio(struct Municipio v[], int n, char codigo[])` | Busca un municipio por código y retorna su índice; -1 si no existe. |
+| `void mostrarMunicipio(struct Municipio m)` | Muestra código y nombre del municipio y consulta el nombre del departamento asociado. |
+| `int leerDepartamento(char destino[])` | Carga y muestra departamentos; solicita un código existente y permite cancelar. |
+| `void registrarMunicipio(struct Municipio v[], int n)` | Solicita código, nombre y departamento; evita códigos duplicados y guarda el registro. |
+| `void consultarMunicipio(struct Municipio v[], int n)` | Busca un municipio por código y muestra sus datos. |
+| `void modificarMunicipio(struct Municipio v[], int n)` | Permite modificar nombre o departamento; conserva el código del municipio. |
+| `void listarMunicipios()` | Carga y muestra los municipios con la información del departamento. |
+| `void menuMunicipios()` | Carga los municipios y controla las opciones del módulo. |
+
+### 14.9 `donaciones.c`
+
+| Función y parámetros | Descripción |
+|---|---|
+| `int buscarDonante(char tipo[], char documento[], char nombre[])` | Busca en personas si el tipo es P o en empresas en caso contrario. Copia el nombre encontrado. Retorna 1 si existe, 0 si no existe y -1 si el archivo presenta errores. |
+| `void registrarDonacion()` | Carga donaciones, calcula el siguiente código DON, solicita tipo y documento del donante, verifica su existencia, solicita fecha, valor y concepto y guarda la donación. |
+| `void desglosarDonaciones(int publico)` | Recorre las donaciones, muestra los campos permitidos según el perfil y calcula cantidad y valor total. |
+
+### 14.10 Comprobación de cobertura
+
+El inventario anterior incluye las funciones encontradas en los nueve archivos fuente de esta rama:
+
+| Archivo fuente | Funciones definidas |
+|---|---:|
+| `main.c` | 1 |
+| `funciones.c` | 22 |
+| `archivos.c` | 26 |
+| `personas.c` | 7 |
+| `empresas.c` | 7 |
+| `entidades.c` | 7 |
+| `departamentos.c` | 7 |
+| `municipios.c` | 8 |
+| `donaciones.c` | 3 |
+| **Total** | **88** |
+
+El total incluye las seis funciones auxiliares `static` de `archivos.c`. No se cuentan como funciones las declaraciones de prototipos de los archivos `.h`, porque corresponden a las mismas implementaciones.
+
+## 15. Funciones de biblioteca estándar utilizadas
+
+Además de las funciones propias del proyecto, el código utiliza funciones de las bibliotecas estándar de C. No son funciones creadas por el proyecto, pero es importante conocerlas para entender la implementación.
+
+### Entrada y salida: `stdio.h`
+
+| Función | Uso en el proyecto |
+|---|---|
+| `printf()` | Muestra mensajes, menús y resultados en consola. |
+| `scanf()` | Lee la entrada del usuario. |
+| `getchar()` | Lee un carácter de la entrada estándar. |
+| `fopen()` | Abre un archivo en modo lectura, escritura o anexado. |
+| `fclose()` | Cierra un archivo abierto. |
+| `fgets()` | Lee una línea o una cantidad limitada de caracteres desde un archivo. |
+| `fprintf()` | Escribe campos formateados en un archivo. |
+| `snprintf()` | Construye una cadena con formato y limita la cantidad de caracteres escritos. |
+
+### Cadenas: `string.h`
+
+| Función | Uso en el proyecto |
+|---|---|
+| `strlen()` | Calcula la longitud de una cadena. |
+| `strcpy()` | Copia una cadena en otra. |
+| `strcmp()` | Compara cadenas; se utiliza, por ejemplo, para reconocer la opción de cancelación. |
+| `strncmp()` | Compara una cantidad específica de caracteres, como el prefijo de un código. |
+
+### Conversión numérica: `stdlib.h`
+
+| Función | Uso en el proyecto |
+|---|---|
+| `atoi()` | Convierte una cadena numérica a `int`, por ejemplo para interpretar partes de una fecha o código. |
+| `atoll()` | Convierte la cadena del valor de una donación a `long long`. |
+| `system()` | Ejecuta comandos del sistema, como `cls`, `pause` y `color` en Windows. |
+
+### Fecha y hora: `time.h`
+
+| Función | Uso en el proyecto |
+|---|---|
+| `time()` | Obtiene el tiempo actual del sistema. |
+| `localtime()` | Convierte el tiempo actual a la fecha y hora local. |
+| `strftime()` | Da formato a la fecha actual como `AAAA-MM-DD`. |
+
+### Macros y recursos del lenguaje
+
+| Elemento | Uso |
+|---|---|
+| `NULL` | Comprueba si una operación de archivo o conversión devolvió un puntero nulo. |
+| `EOF` | Identifica el fin de un flujo de entrada. |
+| `FILE` | Tipo utilizado para manejar archivos. |
+| `static` | Limita la visibilidad de las funciones auxiliares `repetido...` al archivo `archivos.c`. |
+| `#include` | Incorpora declaraciones de bibliotecas y encabezados del proyecto. |
+| `#define` | Define constantes simbólicas, como `MAX` y `MAX_DIGITOS_VALOR`. |
+| `#ifndef`, `#define`, `#endif` | Evitan inclusiones múltiples de los encabezados. |
+
+**Alcance de este catálogo:** se enumeran todas las funciones definidas por el proyecto en los archivos `.c` de la rama `v7`, junto con las funciones estándar identificadas en el código revisado. Si se agrega, elimina o cambia una función en el código, este apartado debe actualizarse para conservar la correspondencia entre implementación y documentación.
