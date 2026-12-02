@@ -17,10 +17,10 @@ int posicionPersona(struct Persona v[], int n, char cedula[]) {
 }
 
 void mostrarPersona(struct Persona p) {
-    printf("\nCedula: %s\n", p.cedula);
-    printf("Nombre: %s\n", p.nombre);
-    printf("Municipio: %s\n", p.municipio);
-    printf("Telefono: %s\n", p.telefono);
+    mensajeInfo("\nCedula: %s\n", p.cedula);
+    mensajeInfo("Nombre: %s\n", p.nombre);
+    mensajeInfo("Municipio: %s\n", p.municipio);
+    mensajeInfo("Telefono: %s\n", p.telefono);
 }
 
 void registrarPersona(struct Persona v[], int n) {
