@@ -40,7 +40,7 @@ void leerLinea(char mensaje[], char destino[], int tam) {
         }
 
         if (largo >= tam) {
-            printf("El texto es demasiado largo.\n");
+            mensajeError("El texto es demasiado largo.\n");
         } else {
             for (i = 0; i <= largo; i++) {
                 destino[i] = texto[i];
@@ -57,7 +57,7 @@ int leer(char mensaje[], char destino[], int tam) {
     leerLinea(mensaje, texto, tam);
 
     if (strcmp(texto, "0") == 0) {
-        printf("Operacion cancelada.\n");
+        mensajeAviso("Operacion cancelada.\n");
         return 0;
     }
 
@@ -195,7 +195,7 @@ int leerNumero(char mensaje[], char destino[], int tam) {
 
         valido = soloNumeros(destino);
         if (valido == 0) {
-            printf("Ingrese solamente numeros.\n");
+            mensajeError("Ingrese solamente numeros.\n");
         }
     } while (valido == 0);
 
@@ -212,7 +212,7 @@ int leerNombre(char mensaje[], char destino[], int tam) {
 
         valido = soloLetras(destino);
         if (valido == 0) {
-            printf("Ingrese solamente letras y espacios.\n");
+            mensajeError("Ingrese solamente letras y espacios.\n");
         }
     } while (valido == 0);
 
@@ -231,7 +231,7 @@ int leerTexto(char mensaje[], char destino[], int tam) {
 
         valido = hayLetra(destino);
         if (valido == 0) {
-            printf("Ingrese un texto valido: debe contener letras.\n");
+            mensajeError("Ingrese un texto valido: debe contener letras.\n");
         }
     } while (valido == 0);
 
@@ -268,11 +268,11 @@ int leerValor(char mensaje[], char destino[], int tam, long long *valor) {
         }
 
         if (destino[0] == '-') {
-            printf("El valor no puede ser negativo.\n");
+            mensajeError("El valor no puede ser negativo.\n");
         } else if (!soloNumeros(destino)) {
-            printf("Ingrese solamente numeros, sin letras, puntos ni comas.\n");
+            mensajeError("Ingrese solamente numeros, sin letras, puntos ni comas.\n");
         } else if ((int)strlen(destino) > MAX_DIGITOS_VALOR) {
-            printf("El valor es demasiado grande (maximo %d digitos).\n", MAX_DIGITOS_VALOR);
+            mensajeAviso("El valor es demasiado grande (maximo %d digitos).\n", MAX_DIGITOS_VALOR);
         } else if (!valorValido(destino)) {
             printf("El valor debe ser mayor que cero.\n");
         } else {
@@ -362,9 +362,9 @@ int leerFecha(char mensaje[], char destino[]) {
         valida = fechaValida(destino);
 
         if (valida == 0) {
-            printf("Fecha no valida. Use AAAA-MM-DD.\n");
+            mensajeError("Fecha no valida. Use AAAA-MM-DD.\n");
         } else if (!fechaNoFutura(destino)) {
-            printf("La fecha no puede ser posterior a hoy.\n");
+            mensajeError("La fecha no puede ser posterior a hoy.\n");
             valida = 0;
         }
     } while (valida == 0);
@@ -379,7 +379,7 @@ void colorTexto(int color) {
 void mensajeError(const char formato[], ...) {
     va_list args;
     colorTexto(12);
-    printf("\n  [ERROR] ");
+    mensajeError("\n  [ERROR] ");
     va_start(args, formato);
     vprintf(formato, args);
     va_end(args);
@@ -502,7 +502,7 @@ void menuAdministrador() {
             case 0:
                 break;
             default:
-                printf("\nOpcion no valida.\n");
+                mensajeError("\nOpcion no valida.\n");
                 system("pause");
         }
     } while (op != 0);
@@ -533,7 +533,7 @@ void menuContador() {
             case 0:
                 break;
             default:
-                printf("\nOpcion no valida.\n");
+                mensajeError("\nOpcion no valida.\n");
                 system("pause");
         }
     } while (op != 0);
@@ -574,7 +574,7 @@ void menuPublico() {
             case 0:
                 break;
             default:
-                printf("\nOpcion no valida.\n");
+                mensajeError("\nOpcion no valida.\n");
                 system("pause");
         }
     } while (op != 0);
@@ -637,7 +637,7 @@ int iniciarSesion() {
         } else if (iguales(usuario, "consulta") && iguales(clave, "consulta123")) {
             return 3;
         } else {
-            printf("Usuario o clave incorrectos. Intento %d de 3.\n", intento);
+            mensajeError("Usuario o clave incorrectos. Intento %d de 3.\n", intento);
         }
 
         system("pause");
@@ -665,12 +665,12 @@ void menuPrincipal() {
                 menuPublico();
                 break;
             case 0:
-                printf("No se pudo iniciar sesion.\n");
+                mensajeError("No se pudo iniciar sesion.\n");
                 break;
         }
 
         if (perfil != 0) {
-            printf("\nSesion finalizada.\n");
+            mensajeExito("\nSesion finalizada.\n");
             system("pause");
         }
     } while (perfil != 0);
