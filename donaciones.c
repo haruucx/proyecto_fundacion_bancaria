@@ -134,27 +134,27 @@ void desglosarDonaciones(int publico) {
     }
 
     for (i = 0; i < n; i++) {
-        printf("\nCodigo: %s\n", v[i].codigo);
-        printf("Fecha: %s\n", v[i].fecha);
+        mensajeInfo("\nCodigo: %s\n", v[i].codigo);
+        mensajeInfo("Fecha: %s\n", v[i].fecha);
 
         if (iguales(v[i].tipo, "P")) {
-            printf("Tipo de donante: Persona\n");
-            if (publico == 0) printf("Cedula: %s\n", v[i].documento);
+            mensajeInfo("Tipo de donante: Persona\n");
+            if (publico == 0) mensajeInfo("Cedula: %s\n", v[i].documento);
         } else {
-            printf("Tipo de donante: Empresa\n");
-            printf("NIT: %s\n", v[i].documento);
+            mensajeInfo("Tipo de donante: Empresa\n");
+            mensajeInfo("NIT: %s\n", v[i].documento);
         }
 
         if (publico == 0) {
             if (buscarDonante(v[i].tipo, v[i].documento, nombre) != 1) {
                 strcpy(nombre, "No disponible");
             }
-            if (iguales(v[i].tipo, "P")) printf("Nombre: %s\n", nombre);
-            else printf("Razon social: %s\n", nombre);
+            if (iguales(v[i].tipo, "P")) mensajeInfo("Nombre: %s\n", nombre);
+            else mensajeInfo("Razon social: %s\n", nombre);
         }
 
-        printf("Valor: $%lld\n", v[i].valor);
-        printf("Concepto: %s\n", v[i].concepto);
+        mensajeInfo("Valor: $%lld\n", v[i].valor);
+        mensajeInfo("Concepto: %s\n", v[i].concepto);
         total += v[i].valor;
     }
 
