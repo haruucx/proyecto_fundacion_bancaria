@@ -162,7 +162,9 @@ void desglosarDonaciones(int publico) {
     }
 
     mensajeInfo("\nCantidad de donaciones: %d\n", n);
-    mensajeInfo("Total de donaciones: $%lld\n", total);
+    colorTexto(10);
+    printf("\n  TOTAL DE DONACIONES: $%lld\n", total);
+    colorTexto(7);
 }
 
 static int buscarDepartamentoDonacion(char codigo[], char departamento[]) {
@@ -241,12 +243,16 @@ void porcentajeApoyosDepartamentos() {
         if (totales[i] > 0) {
             double porcentaje = (double)totales[i] * 100.0 / (double)total;
             barras = (int)(porcentaje / 2.0 + 0.5);
-            printf("%-20s %6.2f%% ", departamentos[i].nombre, porcentaje);
+            mensajeInfo("%-20s %6.2f%% ", departamentos[i].nombre, porcentaje);
+            colorTexto(10);
             for (j = 0; j < barras; j++) printf("#");
+            colorTexto(7);
             printf("\n");
         }
     }
 
-    mensajeInfo("\nTotal de apoyos asignados: $%lld\n", total);
+    colorTexto(10);
+    printf("\n  TOTAL DE APOYOS ASIGNADOS: $%lld\n", total);
+    colorTexto(7);
     mensajeInfo("Donaciones con entidad beneficiaria: %d de %d\n", asignadas, n);
 }
