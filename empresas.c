@@ -125,7 +125,7 @@ void listarEmpresas(struct Empresa v[], int n) {
     int i;
 
     if (n == 0) {
-        mensajeExito("No hay empresas registradas.\n");
+        mensajeAviso("No hay empresas registradas.\n");
     }
 
     for (i = 0; i < n; i++) {
