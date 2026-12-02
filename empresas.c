@@ -17,10 +17,10 @@ int posicionEmpresa(struct Empresa v[], int n, char nit[]) {
 }
 
 void mostrarEmpresa(struct Empresa e) {
-    printf("\nNIT: %s\n", e.nit);
-    printf("Razon social: %s\n", e.razonSocial);
-    printf("Sector economico: %s\n", e.sector);
-    printf("Municipio: %s\n", e.municipio);
+    mensajeInfo("\nNIT: %s\n", e.nit);
+    mensajeInfo("Razon social: %s\n", e.razonSocial);
+    mensajeInfo("Sector economico: %s\n", e.sector);
+    mensajeInfo("Municipio: %s\n", e.municipio);
 }
 
 void registrarEmpresa(struct Empresa v[], int n) {
