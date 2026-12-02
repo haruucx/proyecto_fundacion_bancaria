@@ -21,9 +21,9 @@ void mostrarMunicipio(struct Municipio m) {
     struct Departamento d[MAX];
     int i, n;
 
-    printf("\nCodigo: %s\n", m.codigo);
-    printf("Nombre: %s\n", m.nombre);
-    printf("Codigo del departamento: %s\n", m.departamento);
+    mensajeInfo("\nCodigo: %s\n", m.codigo);
+    mensajeInfo("Nombre: %s\n", m.nombre);
+    mensajeInfo("Codigo del departamento: %s\n", m.departamento);
 
     n = cargarDepartamentos(d);
 
@@ -33,7 +33,7 @@ void mostrarMunicipio(struct Municipio m) {
 
     for (i = 0; i < n; i++) {
         if (iguales(d[i].codigo, m.departamento)) {
-            printf("Departamento: %s\n", d[i].nombre);
+            mensajeInfo("Departamento: %s\n", d[i].nombre);
         }
     }
 }
