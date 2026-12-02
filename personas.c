@@ -26,25 +26,34 @@ void mostrarPersona(struct Persona p) {
 void registrarPersona(struct Persona v[], int n) {
     struct Persona p;
 
+    avisoCancelar();
+
     if (n == MAX) {
         printf("No hay espacio para mas personas.\n");
         return;
     }
 
-    leerNumero("Ingrese la cedula: ", p.cedula, 20);
+    if (!leerNumero("Ingrese la cedula: ", p.cedula, 20)) {
+        return;
+    }
 
     if (posicionPersona(v, n, p.cedula) != -1) {
         printf("La cedula ya esta registrada.\n");
         return;
     }
 
-    leerNombre("Ingrese el nombre completo: ", p.nombre, 60);
+    if (!leerNombre("Ingrese el nombre completo: ", p.nombre, 60)) {
+        return;
+    }
 
     if (leerMunicipio(p.municipio) == 0) {
         return;
     }
 
-    leerNumero("Ingrese el telefono: ", p.telefono, 20);
+    if (!leerNumero("Ingrese el telefono: ", p.telefono, 20)) {
+        return;
+    }
+
     agregarPersona(p);
 }
 
@@ -52,7 +61,12 @@ void consultarPersona(struct Persona v[], int n) {
     char cedula[20];
     int pos;
 
-    leerNumero("Ingrese la cedula: ", cedula, 20);
+    avisoCancelar();
+
+    if (!leerNumero("Ingrese la cedula: ", cedula, 20)) {
+        return;
+    }
+
     pos = posicionPersona(v, n, cedula);
 
     if (pos == -1) {
@@ -66,7 +80,12 @@ void modificarPersona(struct Persona v[], int n) {
     char cedula[20];
     int pos, op;
 
-    leerNumero("Ingrese la cedula: ", cedula, 20);
+    avisoCancelar();
+
+    if (!leerNumero("Ingrese la cedula: ", cedula, 20)) {
+        return;
+    }
+
     pos = posicionPersona(v, n, cedula);
 
     if (pos == -1) {
@@ -80,8 +99,9 @@ void modificarPersona(struct Persona v[], int n) {
 
     switch (op) {
         case 1:
-            leerNombre("Ingrese el nombre completo: ", v[pos].nombre, 60);
-            guardarPersonas(v, n);
+            if (leerNombre("Ingrese el nombre completo: ", v[pos].nombre, 60)) {
+                guardarPersonas(v, n);
+            }
             break;
         case 2:
             if (leerMunicipio(v[pos].municipio)) {
@@ -89,8 +109,9 @@ void modificarPersona(struct Persona v[], int n) {
             }
             break;
         case 3:
-            leerNumero("Ingrese el telefono: ", v[pos].telefono, 20);
-            guardarPersonas(v, n);
+            if (leerNumero("Ingrese el telefono: ", v[pos].telefono, 20)) {
+                guardarPersonas(v, n);
+            }
             break;
         case 0:
             break;

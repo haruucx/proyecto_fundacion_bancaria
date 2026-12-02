@@ -1,0 +1,149 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "departamentos.h"
+#include "funciones.h"
+#include "archivos.h"
+
+int posicionDepartamento(struct Departamento v[], int n, char codigo[]) {
+    int i;
+
+    for (i = 0; i < n; i++) {
+        if (iguales(v[i].codigo, codigo)) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+void mostrarDepartamento(struct Departamento d) {
+    printf("\nCodigo: %s\n", d.codigo);
+    printf("Nombre: %s\n", d.nombre);
+}
+
+void registrarDepartamento(struct Departamento v[], int n) {
+    struct Departamento d;
+
+    avisoCancelar();
+
+    if (n == MAX) {
+        printf("No hay espacio para mas departamentos.\n");
+        return;
+    }
+
+    if (!leerNumero("Ingrese el codigo: ", d.codigo, 10)) {
+        return;
+    }
+
+    if (posicionDepartamento(v, n, d.codigo) != -1) {
+        printf("El codigo ya esta registrado.\n");
+        return;
+    }
+
+    if (!leerNombre("Ingrese el nombre: ", d.nombre, 40)) {
+        return;
+    }
+
+    v[n] = d;
+    guardarDepartamentos(v, n + 1);
+}
+
+void consultarDepartamento(struct Departamento v[], int n) {
+    char codigo[10];
+    int pos;
+
+    avisoCancelar();
+
+    if (!leerNumero("Ingrese el codigo: ", codigo, 10)) {
+        return;
+    }
+
+    pos = posicionDepartamento(v, n, codigo);
+
+    if (pos == -1) {
+        printf("Departamento no encontrado.\n");
+    } else {
+        mostrarDepartamento(v[pos]);
+    }
+}
+
+/* El codigo no se modifica porque los municipios lo utilizan */
+void modificarDepartamento(struct Departamento v[], int n) {
+    char codigo[10];
+    int pos;
+
+    avisoCancelar();
+
+    if (!leerNumero("Ingrese el codigo: ", codigo, 10)) {
+        return;
+    }
+
+    pos = posicionDepartamento(v, n, codigo);
+
+    if (pos == -1) {
+        printf("Departamento no encontrado.\n");
+        return;
+    }
+
+    mostrarDepartamento(v[pos]);
+    if (!leerNombre("Ingrese el nuevo nombre: ", v[pos].nombre, 40)) {
+        return;
+    }
+
+    guardarDepartamentos(v, n);
+}
+
+void mostrarDepartamentos() {
+    struct Departamento v[MAX];
+    int i, n;
+
+    n = cargarDepartamentos(v);
+
+    if (n == -1) {
+        printf("Error en departamentos.txt\n");
+    } else if (n == 0) {
+        printf("No hay departamentos registrados.\n");
+    }
+
+    for (i = 0; i < n; i++) {
+        printf("%s. %s\n", v[i].codigo, v[i].nombre);
+    }
+}
+
+void menuDepartamentos() {
+    struct Departamento v[MAX];
+    int op, n;
+
+    do {
+        system("cls");
+        printf("1. Registrar\n2. Consultar\n3. Modificar\n4. Mostrar\n0. Regresar\n");
+        op = leerOpcion();
+
+        if (op != 0) {
+            n = cargarDepartamentos(v);
+
+            if (n == -1) {
+                printf("Error en departamentos.txt\n");
+            } else {
+                switch (op) {
+                    case 1:
+                        registrarDepartamento(v, n);
+                        break;
+                    case 2:
+                        consultarDepartamento(v, n);
+                        break;
+                    case 3:
+                        modificarDepartamento(v, n);
+                        break;
+                    case 4:
+                        mostrarDepartamentos();
+                        break;
+                    default:
+                        printf("Opcion no valida.\n");
+                }
+            }
+
+            system("pause");
+        }
+    } while (op != 0);
+}
