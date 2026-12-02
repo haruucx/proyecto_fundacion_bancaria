@@ -99,7 +99,12 @@ void modificarEntidad(struct Entidad v[], int n) {
     }
 
     mostrarEntidad(v[pos]);
-    printf("\n1. Nombre\n2. Municipio\n3. Tipo de ayuda\n4. Representante\n0. Cancelar\n");
+    tituloSeccion("MODIFICAR ENTIDAD");
+    opcionMenu("1", "Nombre");
+    opcionMenu("2", "Municipio");
+    opcionMenu("3", "Tipo de ayuda");
+    opcionMenu("4", "Representante");
+    opcionMenu("0", "Cancelar");
     op = leerOpcion();
 
     switch (op) {
