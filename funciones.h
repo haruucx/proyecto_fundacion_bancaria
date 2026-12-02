@@ -21,6 +21,10 @@ int fechaValida(char fecha[]);
 int leerFecha(char mensaje[], char destino[]);
 int leerClave(char clave[], int tam);
 int iniciarSesion();
+void colorTexto(int color);
+void encabezado(char titulo[], char perfil[]);
+void opcionMenu(char numero[], char descripcion[]);
+void pieMenu();
 void menuPrincipal();
 
 #endif
