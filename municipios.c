@@ -142,7 +142,10 @@ void modificarMunicipio(struct Municipio v[], int n) {
     }
 
     mostrarMunicipio(v[pos]);
-    printf("\n1. Nombre\n2. Departamento\n0. Cancelar\n");
+    tituloSeccion("MODIFICAR MUNICIPIO");
+    opcionMenu("1", "Nombre");
+    opcionMenu("2", "Departamento");
+    opcionMenu("0", "Cancelar");
     op = leerOpcion();
 
     switch (op) {
