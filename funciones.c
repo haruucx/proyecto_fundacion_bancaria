@@ -379,7 +379,7 @@ void colorTexto(int color) {
 void mensajeError(const char formato[], ...) {
     va_list args;
     colorTexto(12);
-    mensajeError("\n  [ERROR] ");
+    printf("\n  [ERROR] ");
     va_start(args, formato);
     vprintf(formato, args);
     va_end(args);
