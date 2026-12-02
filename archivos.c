@@ -1,7 +1,45 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "archivos.h"
 #include "funciones.h"
+
+/* Funciones para detectar identificadores repetidos dentro de los .txt */
+static int repetidoPersona(struct Persona v[], int n, char k[]) {
+    int i;
+    for (i = 0; i < n; i++) if (iguales(v[i].cedula, k)) return 1;
+    return 0;
+}
+
+static int repetidoEmpresa(struct Empresa v[], int n, char k[]) {
+    int i;
+    for (i = 0; i < n; i++) if (iguales(v[i].nit, k)) return 1;
+    return 0;
+}
+
+static int repetidoEntidad(struct Entidad v[], int n, char k[]) {
+    int i;
+    for (i = 0; i < n; i++) if (iguales(v[i].nit, k)) return 1;
+    return 0;
+}
+
+static int repetidoDepartamento(struct Departamento v[], int n, char k[]) {
+    int i;
+    for (i = 0; i < n; i++) if (iguales(v[i].codigo, k)) return 1;
+    return 0;
+}
+
+static int repetidoMunicipio(struct Municipio v[], int n, char k[]) {
+    int i;
+    for (i = 0; i < n; i++) if (iguales(v[i].codigo, k)) return 1;
+    return 0;
+}
+
+static int repetidoDonacion(struct Donacion v[], int n, char k[]) {
+    int i;
+    for (i = 0; i < n; i++) if (iguales(v[i].codigo, k)) return 1;
+    return 0;
+}
 
 int leerCampo(FILE *archivo, char destino[], int tam) {
     char linea[200];
@@ -27,6 +65,27 @@ int leerCampo(FILE *archivo, char destino[], int tam) {
     }
 
     return 1;
+}
+
+/* Retorna 1 si el codigo existe en departamentos.txt */
+int existeDepartamento(char codigo[]) {
+    char cod[10], nombre[40];
+    int encontrado = 0;
+    FILE *archivo = fopen("departamentos.txt", "r");
+
+    if (archivo == NULL) {
+        return 0;
+    }
+
+    while (leerCampo(archivo, cod, 10) == 1 &&
+           leerCampo(archivo, nombre, 40) == 1) {
+        if (iguales(cod, codigo)) {
+            encontrado = 1;
+        }
+    }
+
+    fclose(archivo);
+    return encontrado;
 }
 
 int existeMunicipio(char codigo[]) {
@@ -73,7 +132,10 @@ int leerMunicipio(char destino[]) {
     mostrarMunicipios();
 
     do {
-        leerNumero("Ingrese el codigo del municipio: ", destino, 10);
+        if (!leerNumero("Ingrese el codigo del municipio: ", destino, 10)) {
+            return 0;
+        }
+
         existe = existeMunicipio(destino);
         if (existe == 0) {
             printf("El municipio no existe.\n");
@@ -104,7 +166,10 @@ int cargarPersonas(struct Persona v[]) {
         if (n == MAX ||
             leerCampo(archivo, p.nombre, 60) != 1 ||
             leerCampo(archivo, p.municipio, 10) != 1 ||
-            leerCampo(archivo, p.telefono, 20) != 1) {
+            leerCampo(archivo, p.telefono, 20) != 1 ||
+            !soloNumeros(p.cedula) || !soloNumeros(p.telefono) ||
+            !soloLetras(p.nombre) || existeMunicipio(p.municipio) != 1 ||
+            repetidoPersona(v, n, p.cedula)) {
             estado = -1;
         } else {
             v[n] = p;
@@ -171,7 +236,11 @@ int cargarEntidades(struct Entidad v[]) {
             leerCampo(archivo, e.nombre, 60) != 1 ||
             leerCampo(archivo, e.municipio, 10) != 1 ||
             leerCampo(archivo, e.tipoAyuda, 50) != 1 ||
-            leerCampo(archivo, e.representante, 60) != 1) {
+            leerCampo(archivo, e.representante, 60) != 1 ||
+            !soloNumeros(e.nit) || !hayLetra(e.nombre) ||
+            !soloLetras(e.tipoAyuda) || !soloLetras(e.representante) ||
+            existeMunicipio(e.municipio) != 1 ||
+            repetidoEntidad(v, n, e.nit)) {
             estado = -1;
         } else {
             v[n] = e;
@@ -220,4 +289,246 @@ void guardarEntidades(struct Entidad v[], int n) {
 
     fclose(archivo);
     printf("Entidad modificada.\n");
+}
+
+int cargarDepartamentos(struct Departamento v[]) {
+    struct Departamento d;
+    int n = 0;
+    int estado;
+    FILE *archivo = fopen("departamentos.txt", "r");
+
+    if (archivo == NULL) {
+        return 0;
+    }
+
+    estado = leerCampo(archivo, d.codigo, 10);
+
+    while (estado == 1) {
+        if (n == MAX || leerCampo(archivo, d.nombre, 40) != 1 ||
+            !soloNumeros(d.codigo) || !soloLetras(d.nombre) ||
+            repetidoDepartamento(v, n, d.codigo)) {
+            estado = -1;
+        } else {
+            v[n] = d;
+            n++;
+            estado = leerCampo(archivo, d.codigo, 10);
+        }
+    }
+
+    fclose(archivo);
+
+    if (estado == -1) {
+        return -1;
+    }
+
+    return n;
+}
+
+void guardarDepartamentos(struct Departamento v[], int n) {
+    int i;
+    FILE *archivo = fopen("departamentos.txt", "w");
+
+    if (archivo == NULL) {
+        printf("No se pudo abrir el archivo.\n");
+        return;
+    }
+
+    for (i = 0; i < n; i++) {
+        fprintf(archivo, "%s\n%s\n", v[i].codigo, v[i].nombre);
+    }
+
+    fclose(archivo);
+    printf("Departamento guardado.\n");
+}
+
+int cargarMunicipios(struct Municipio v[]) {
+    struct Municipio m;
+    int n = 0;
+    int estado;
+    FILE *archivo = fopen("municipios.txt", "r");
+
+    if (archivo == NULL) {
+        return 0;
+    }
+
+    estado = leerCampo(archivo, m.codigo, 10);
+
+    while (estado == 1) {
+        if (n == MAX ||
+            leerCampo(archivo, m.nombre, 40) != 1 ||
+            leerCampo(archivo, m.departamento, 10) != 1 ||
+            !soloNumeros(m.codigo) || !soloLetras(m.nombre) ||
+            !existeDepartamento(m.departamento) ||
+            repetidoMunicipio(v, n, m.codigo)) {
+            estado = -1;
+        } else {
+            v[n] = m;
+            n++;
+            estado = leerCampo(archivo, m.codigo, 10);
+        }
+    }
+
+    fclose(archivo);
+
+    if (estado == -1) {
+        return -1;
+    }
+
+    return n;
+}
+
+void guardarMunicipios(struct Municipio v[], int n) {
+    int i;
+    FILE *archivo = fopen("municipios.txt", "w");
+
+    if (archivo == NULL) {
+        printf("No se pudo abrir el archivo.\n");
+        return;
+    }
+
+    for (i = 0; i < n; i++) {
+        fprintf(archivo, "%s\n%s\n%s\n",
+                v[i].codigo, v[i].nombre, v[i].departamento);
+    }
+
+    fclose(archivo);
+    printf("Municipio guardado.\n");
+}
+
+int cargarEmpresas(struct Empresa v[]) {
+    struct Empresa e;
+    int n = 0;
+    int estado;
+    FILE *archivo = fopen("empresas.txt", "r");
+
+    if (archivo == NULL) {
+        return 0;
+    }
+
+    estado = leerCampo(archivo, e.nit, 20);
+
+    while (estado == 1) {
+        if (n == MAX ||
+            leerCampo(archivo, e.razonSocial, 60) != 1 ||
+            leerCampo(archivo, e.sector, 40) != 1 ||
+            leerCampo(archivo, e.municipio, 10) != 1 ||
+            !soloNumeros(e.nit) || !hayLetra(e.razonSocial) ||
+            !soloLetras(e.sector) || existeMunicipio(e.municipio) != 1 ||
+            repetidoEmpresa(v, n, e.nit)) {
+            estado = -1;
+        } else {
+            v[n] = e;
+            n++;
+            estado = leerCampo(archivo, e.nit, 20);
+        }
+    }
+
+    fclose(archivo);
+
+    if (estado == -1) {
+        return -1;
+    }
+
+    return n;
+}
+
+void agregarEmpresa(struct Empresa e) {
+    FILE *archivo = fopen("empresas.txt", "a");
+
+    if (archivo == NULL) {
+        printf("No se pudo abrir el archivo.\n");
+        return;
+    }
+
+    fprintf(archivo, "%s\n%s\n%s\n%s\n",
+            e.nit, e.razonSocial, e.sector, e.municipio);
+    fclose(archivo);
+    printf("Empresa registrada.\n");
+}
+
+void guardarEmpresas(struct Empresa v[], int n) {
+    int i;
+    FILE *archivo = fopen("empresas.txt", "w");
+
+    if (archivo == NULL) {
+        printf("No se pudo abrir el archivo.\n");
+        return;
+    }
+
+    for (i = 0; i < n; i++) {
+        fprintf(archivo, "%s\n%s\n%s\n%s\n",
+                v[i].nit, v[i].razonSocial, v[i].sector, v[i].municipio);
+    }
+
+    fclose(archivo);
+    printf("Empresa modificada.\n");
+}
+
+int cargarDonaciones(struct Donacion v[]) {
+    struct Donacion d;
+    char valor[20];
+    int n = 0;
+    int estado;
+    FILE *archivo = fopen("donaciones.txt", "r");
+
+    if (archivo == NULL) {
+        return 0;
+    }
+
+    estado = leerCampo(archivo, d.codigo, 15);
+
+    while (estado == 1) {
+        if (n == MAX ||
+            leerCampo(archivo, d.fecha, 11) != 1 ||
+            leerCampo(archivo, d.tipo, 2) != 1 ||
+            leerCampo(archivo, d.documento, 20) != 1 ||
+            leerCampo(archivo, valor, 20) != 1 ||
+            leerCampo(archivo, d.concepto, 100) != 1 ||
+            !valorValido(valor) ||
+            !codigoValido(d.codigo, "DON", 3) ||
+            repetidoDonacion(v, n, d.codigo) ||
+            !fechaValida(d.fecha) || !fechaNoFutura(d.fecha) ||
+            !hayLetra(d.concepto) ||
+            (!iguales(d.tipo, "P") && !iguales(d.tipo, "E")) ||
+            !soloNumeros(d.documento)) {
+            estado = -1;
+        } else {
+            d.valor = atoll(valor);
+            v[n] = d;
+            n++;
+            estado = leerCampo(archivo, d.codigo, 15);
+        }
+    }
+
+    fclose(archivo);
+
+    if (estado == -1) {
+        return -1;
+    }
+
+    return n;
+}
+
+int agregarDonacion(struct Donacion d) {
+    FILE *archivo = fopen("donaciones.txt", "a");
+
+    if (archivo == NULL) {
+        printf("No se pudo abrir el archivo.\n");
+        return 0;
+    }
+
+    fprintf(archivo, "%s\n%s\n%s\n%s\n%lld\n%s\n",
+            d.codigo, d.fecha, d.tipo, d.documento, d.valor, d.concepto);
+    fclose(archivo);
+
+    archivo = fopen("donaciones_entidades.txt", "a");
+    if (archivo == NULL) {
+        printf("No se pudo guardar la entidad beneficiaria de la donacion.\n");
+        return 0;
+    }
+
+    fprintf(archivo, "%s\n%s\n", d.codigo, d.nitEntidad);
+    fclose(archivo);
+    printf("Donacion registrada.\n");
+    return 1;
 }

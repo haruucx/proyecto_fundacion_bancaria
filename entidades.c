@@ -27,26 +27,38 @@ void mostrarEntidad(struct Entidad e) {
 void registrarEntidad(struct Entidad v[], int n) {
     struct Entidad e;
 
+    avisoCancelar();
+
     if (n == MAX) {
         printf("No hay espacio para mas entidades.\n");
         return;
     }
 
-    leerNumero("Ingrese el NIT: ", e.nit, 20);
+    if (!leerNumero("Ingrese el NIT: ", e.nit, 20)) {
+        return;
+    }
 
     if (posicionEntidad(v, n, e.nit) != -1) {
         printf("El NIT ya esta registrado.\n");
         return;
     }
 
-    leer("Ingrese el nombre de la entidad: ", e.nombre, 60);
+    if (!leerTexto("Ingrese el nombre de la entidad: ", e.nombre, 60)) {
+        return;
+    }
 
     if (leerMunicipio(e.municipio) == 0) {
         return;
     }
 
-    leer("Ingrese el tipo de ayuda: ", e.tipoAyuda, 50);
-    leerNombre("Ingrese el representante: ", e.representante, 60);
+    if (!leerNombre("Ingrese el tipo de ayuda: ", e.tipoAyuda, 50)) {
+        return;
+    }
+
+    if (!leerNombre("Ingrese el representante: ", e.representante, 60)) {
+        return;
+    }
+
     agregarEntidad(e);
 }
 
@@ -54,7 +66,12 @@ void consultarEntidad(struct Entidad v[], int n) {
     char nit[20];
     int pos;
 
-    leerNumero("Ingrese el NIT: ", nit, 20);
+    avisoCancelar();
+
+    if (!leerNumero("Ingrese el NIT: ", nit, 20)) {
+        return;
+    }
+
     pos = posicionEntidad(v, n, nit);
 
     if (pos == -1) {
@@ -68,7 +85,12 @@ void modificarEntidad(struct Entidad v[], int n) {
     char nit[20];
     int pos, op;
 
-    leerNumero("Ingrese el NIT: ", nit, 20);
+    avisoCancelar();
+
+    if (!leerNumero("Ingrese el NIT: ", nit, 20)) {
+        return;
+    }
+
     pos = posicionEntidad(v, n, nit);
 
     if (pos == -1) {
@@ -82,8 +104,9 @@ void modificarEntidad(struct Entidad v[], int n) {
 
     switch (op) {
         case 1:
-            leer("Ingrese el nombre de la entidad: ", v[pos].nombre, 60);
-            guardarEntidades(v, n);
+            if (leerTexto("Ingrese el nombre de la entidad: ", v[pos].nombre, 60)) {
+                guardarEntidades(v, n);
+            }
             break;
         case 2:
             if (leerMunicipio(v[pos].municipio)) {
@@ -91,12 +114,14 @@ void modificarEntidad(struct Entidad v[], int n) {
             }
             break;
         case 3:
-            leer("Ingrese el tipo de ayuda: ", v[pos].tipoAyuda, 50);
-            guardarEntidades(v, n);
+            if (leerNombre("Ingrese el tipo de ayuda: ", v[pos].tipoAyuda, 50)) {
+                guardarEntidades(v, n);
+            }
             break;
         case 4:
-            leerNombre("Ingrese el representante: ", v[pos].representante, 60);
-            guardarEntidades(v, n);
+            if (leerNombre("Ingrese el representante: ", v[pos].representante, 60)) {
+                guardarEntidades(v, n);
+            }
             break;
         case 0:
             break;

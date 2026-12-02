@@ -1,11 +1,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
+#include <conio.h>
 #include "funciones.h"
 #include "personas.h"
+#include "empresas.h"
 #include "entidades.h"
+#include "departamentos.h"
+#include "municipios.h"
+#include "donaciones.h"
 
-void leer(char mensaje[], char destino[], int tam) {
+/* Lee una linea completa. Se puede borrar con Retroceso antes de Enter */
+void leerLinea(char mensaje[], char destino[], int tam) {
     char texto[200];
     int valido = 0;
     int i, largo, c;
@@ -13,7 +20,11 @@ void leer(char mensaje[], char destino[], int tam) {
     do {
         printf("%s", mensaje);
         if (scanf(" %199[^\n]", texto) != 1) {
-            exit(0);
+            /* Fin de la entrada: se trata como "0" (cancelar/regresar)
+               para que el programa termine ordenadamente */
+            printf("\n");
+            strcpy(destino, "0");
+            return;
         }
 
         largo = strlen(texto);
@@ -35,6 +46,25 @@ void leer(char mensaje[], char destino[], int tam) {
             valido = 1;
         }
     } while (valido == 0);
+}
+
+/* Retorna 0 si el usuario escribe 0 para cancelar. En ese caso no cambia destino */
+int leer(char mensaje[], char destino[], int tam) {
+    char texto[200];
+
+    leerLinea(mensaje, texto, tam);
+
+    if (strcmp(texto, "0") == 0) {
+        printf("Operacion cancelada.\n");
+        return 0;
+    }
+
+    strcpy(destino, texto);
+    return 1;
+}
+
+void avisoCancelar() {
+    printf("\n(Escriba 0 y presione Enter para cancelar)\n");
 }
 
 int iguales(char a[], char b[]) {
@@ -67,30 +97,84 @@ int soloNumeros(char texto[]) {
     return 1;
 }
 
-int soloLetras(char texto[]) {
+/* Si en la posicion i hay una letra con tilde, dieresis o enie, retorna cuantos
+   bytes ocupa (1 o 2); si no, retorna 0. Se aceptan solo estas letras:
+   aeiou con tilde, u con dieresis y n con tilde, en mayuscula y minuscula.
+   Codificaciones: UTF-8, Latin-1/Windows-1252 y la consola de Windows (CP850) */
+int letraEspecial(char texto[], int i) {
+    unsigned char c = (unsigned char)texto[i];
+    unsigned char d = (unsigned char)texto[i] == 0xC3 ? (unsigned char)texto[i + 1] : 0;
+    unsigned char utf8[] = {0xA1, 0xA9, 0xAD, 0xB3, 0xBA, 0xBC, 0xB1,
+                            0x81, 0x89, 0x8D, 0x93, 0x9A, 0x9C, 0x91};
+    unsigned char simple[] = {0xC1, 0xC9, 0xCD, 0xD3, 0xDA, 0xDC, 0xD1,
+                              0xE1, 0xE9, 0xED, 0xF3, 0xFA, 0xFC, 0xF1,
+                              0xA0, 0x82, 0xA1, 0xA2, 0xA3, 0x81, 0xA4,
+                              0xA5, 0xB5, 0x90, 0xD6, 0xE0, 0x9A};
+    unsigned int k;
+
+    if (c == 0xC3) {
+        for (k = 0; k < sizeof(utf8); k++) {
+            if (d == utf8[k]) {
+                return 2;
+            }
+        }
+        return 0;
+    }
+
+    for (k = 0; k < sizeof(simple); k++) {
+        if (c == simple[k]) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/* Retorna 1 si el texto tiene al menos una letra */
+int hayLetra(char texto[]) {
     int i;
-    int letras = 0;
 
     for (i = 0; texto[i] != '\0'; i++) {
         if ((texto[i] >= 'a' && texto[i] <= 'z') ||
+            (texto[i] >= 'A' && texto[i] <= 'Z') ||
+            letraEspecial(texto, i) > 0) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/* Solo letras (con tildes y enie) y espacios; al menos una letra */
+int soloLetras(char texto[]) {
+    int i = 0;
+    int letras = 0;
+    int bytes;
+
+    while (texto[i] != '\0') {
+        bytes = letraEspecial(texto, i);
+
+        if ((texto[i] >= 'a' && texto[i] <= 'z') ||
             (texto[i] >= 'A' && texto[i] <= 'Z')) {
             letras++;
-        } else if (texto[i] != ' ') {
+            i++;
+        } else if (bytes > 0) {
+            letras++;
+            i += bytes;
+        } else if (texto[i] == ' ') {
+            i++;
+        } else {
             return 0;
         }
     }
 
-    if (letras == 0) {
-        return 0;
-    }
-
-    return 1;
+    return letras > 0;
 }
 
 int leerOpcion() {
     char texto[200];
 
-    leer("Ingrese una opcion: ", texto, 200);
+    leerLinea("Ingrese una opcion: ", texto, 200);
 
     if (soloNumeros(texto) && strlen(texto) == 1) {
         return texto[0] - '0';
@@ -99,48 +183,211 @@ int leerOpcion() {
     return -1;
 }
 
-void leerNumero(char mensaje[], char destino[], int tam) {
+int leerNumero(char mensaje[], char destino[], int tam) {
     int valido;
 
     do {
-        leer(mensaje, destino, tam);
+        if (!leer(mensaje, destino, tam)) {
+            return 0;
+        }
+
         valido = soloNumeros(destino);
         if (valido == 0) {
             printf("Ingrese solamente numeros.\n");
         }
     } while (valido == 0);
+
+    return 1;
 }
 
-void leerNombre(char mensaje[], char destino[], int tam) {
+int leerNombre(char mensaje[], char destino[], int tam) {
     int valido;
 
     do {
-        leer(mensaje, destino, tam);
+        if (!leer(mensaje, destino, tam)) {
+            return 0;
+        }
+
         valido = soloLetras(destino);
         if (valido == 0) {
             printf("Ingrese solamente letras y espacios.\n");
         }
     } while (valido == 0);
+
+    return 1;
 }
 
-void menuPrincipal() {
+/* Texto descriptivo (razon social, sector, tipo de ayuda, concepto...).
+   Permite numeros y signos, pero debe contener al menos una letra */
+int leerTexto(char mensaje[], char destino[], int tam) {
+    int valido;
+
+    do {
+        if (!leer(mensaje, destino, tam)) {
+            return 0;
+        }
+
+        valido = hayLetra(destino);
+        if (valido == 0) {
+            printf("Ingrese un texto valido: debe contener letras.\n");
+        }
+    } while (valido == 0);
+
+    return 1;
+}
+
+#define MAX_DIGITOS_VALOR 12
+
+/* Retorna 1 si es un valor monetario correcto: solo digitos, mayor que cero
+   y de maximo 12 digitos (asi nunca desborda long long) */
+int valorValido(char texto[]) {
+    int i = 0;
+
+    if (!soloNumeros(texto) || (int)strlen(texto) > MAX_DIGITOS_VALOR) {
+        return 0;
+    }
+
+    while (texto[i] == '0') {
+        i++;
+    }
+
+    return texto[i] != '\0';
+}
+
+/* Valor monetario: solo digitos, mayor que cero, sin letras ni negativos */
+int leerValor(char mensaje[], char destino[], int tam, long long *valor) {
+    int valido;
+
+    do {
+        valido = 0;
+
+        if (!leer(mensaje, destino, tam)) {
+            return 0;
+        }
+
+        if (destino[0] == '-') {
+            printf("El valor no puede ser negativo.\n");
+        } else if (!soloNumeros(destino)) {
+            printf("Ingrese solamente numeros, sin letras, puntos ni comas.\n");
+        } else if ((int)strlen(destino) > MAX_DIGITOS_VALOR) {
+            printf("El valor es demasiado grande (maximo %d digitos).\n", MAX_DIGITOS_VALOR);
+        } else if (!valorValido(destino)) {
+            printf("El valor debe ser mayor que cero.\n");
+        } else {
+            valido = 1;
+        }
+    } while (valido == 0);
+
+    *valor = atoll(destino);
+    return 1;
+}
+
+/* Valida un codigo con el formato PREFIJO + digitos, por ejemplo DON023 */
+int codigoValido(char codigo[], char prefijo[], int digitos) {
+    int i;
+    int largoPrefijo = strlen(prefijo);
+
+    if ((int)strlen(codigo) != largoPrefijo + digitos) {
+        return 0;
+    }
+
+    if (strncmp(codigo, prefijo, largoPrefijo) != 0) {
+        return 0;
+    }
+
+    for (i = largoPrefijo; codigo[i] != '\0'; i++) {
+        if (codigo[i] < '0' || codigo[i] > '9') {
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+/* Valida el formato AAAA-MM-DD y que la fecha exista */
+int fechaValida(char fecha[]) {
+    int dias[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    int i, anio, mes, dia;
+
+    if (strlen(fecha) != 10 || fecha[4] != '-' || fecha[7] != '-') {
+        return 0;
+    }
+
+    for (i = 0; i < 10; i++) {
+        if (i != 4 && i != 7 && (fecha[i] < '0' || fecha[i] > '9')) {
+            return 0;
+        }
+    }
+
+    anio = atoi(fecha);
+    mes = atoi(fecha + 5);
+    dia = atoi(fecha + 8);
+
+    if (anio < 1900 || mes < 1 || mes > 12) {
+        return 0;
+    }
+
+    if ((anio % 4 == 0 && anio % 100 != 0) || anio % 400 == 0) {
+        dias[1] = 29;
+    }
+
+    return dia >= 1 && dia <= dias[mes - 1];
+}
+
+/* Retorna 1 si la fecha (ya valida) no es posterior a hoy.
+   Como AAAA-MM-DD, comparar el texto equivale a comparar las fechas */
+int fechaNoFutura(char fecha[]) {
+    char hoy[11];
+    time_t t = time(NULL);
+    struct tm *ahora = localtime(&t);
+
+    if (ahora == NULL) {
+        return 1;
+    }
+
+    strftime(hoy, sizeof(hoy), "%Y-%m-%d", ahora);
+    return strcmp(fecha, hoy) <= 0;
+}
+
+int leerFecha(char mensaje[], char destino[]) {
+    int valida;
+
+    do {
+        if (!leer(mensaje, destino, 11)) {
+            return 0;
+        }
+
+        valida = fechaValida(destino);
+
+        if (valida == 0) {
+            printf("Fecha no valida. Use AAAA-MM-DD.\n");
+        } else if (!fechaNoFutura(destino)) {
+            printf("La fecha no puede ser posterior a hoy.\n");
+            valida = 0;
+        }
+    } while (valida == 0);
+
+    return 1;
+}
+
+void menuAdministrador() {
     int op;
 
     do {
         system("cls");
-
-        printf("\n");
+        printf("\n============================================\n");
+        printf("              ADMINISTRADOR\n");
         printf("============================================\n");
-        printf("       FUNDACION COLOMBIA SOLIDARIA\n");
-        printf("============================================\n");
-        printf("\n");
-        printf("              MENU PRINCIPAL\n");
-        printf("--------------------------------------------\n");
         printf("  1. Gestion de personas\n");
-        printf("  2. Gestion de entidades beneficiarias\n");
-        printf("  0. Salir del programa\n");
+        printf("  2. Gestion de empresas donantes\n");
+        printf("  3. Gestion de entidades beneficiarias\n");
+        printf("  4. Gestion de departamentos\n");
+        printf("  5. Gestion de municipios\n");
+        printf("  6. Registrar donacion\n");
+        printf("  7. Desglosar donaciones\n");
+        printf("  8. Porcentaje de apoyos por departamento\n");
+        printf("  0. Regresar\n");
         printf("--------------------------------------------\n");
-        printf("  Ingrese una opcion: ");
 
         op = leerOpcion();
 
@@ -148,22 +395,200 @@ void menuPrincipal() {
             case 1:
                 menuPersonas();
                 break;
-
             case 2:
+                menuEmpresas();
+                break;
+            case 3:
                 menuEntidades();
                 break;
-
-            case 0:
-                printf("\n");
-                printf("============================================\n");
-                printf("       Gracias por utilizar el sistema\n");
-                printf("============================================\n");
+            case 4:
+                menuDepartamentos();
                 break;
-
+            case 5:
+                menuMunicipios();
+                break;
+            case 6:
+                registrarDonacion();
+                system("pause");
+                break;
+            case 7:
+                desglosarDonaciones(0);
+                system("pause");
+                break;
+            case 8:
+                porcentajeApoyosDepartamentos();
+                system("pause");
+                break;
+            case 0:
+                break;
             default:
                 printf("\nOpcion no valida.\n");
                 system("pause");
         }
-
     } while (op != 0);
+}
+
+void menuContador() {
+    int op;
+
+    do {
+        system("cls");
+        printf("\n============================================\n");
+        printf("                CONTADOR\n");
+        printf("============================================\n");
+        printf("  1. Registrar donacion\n");
+        printf("  2. Desglosar donaciones\n");
+        printf("  0. Regresar\n");
+        printf("--------------------------------------------\n");
+
+        op = leerOpcion();
+
+        switch (op) {
+            case 1:
+                registrarDonacion();
+                system("pause");
+                break;
+            case 2:
+                desglosarDonaciones(0);
+                system("pause");
+                break;
+            case 0:
+                break;
+            default:
+                printf("\nOpcion no valida.\n");
+                system("pause");
+        }
+    } while (op != 0);
+}
+
+void menuPublico() {
+    int op;
+
+    do {
+        system("cls");
+        printf("\n============================================\n");
+        printf("             CONSULTA PUBLICA\n");
+        printf("============================================\n");
+        printf("  1. Desglosar donaciones\n");
+        printf("  2. Mostrar departamentos\n");
+        printf("  3. Mostrar municipios\n");
+        printf("  4. Porcentaje de apoyos por departamento\n");
+        printf("  0. Regresar\n");
+        printf("--------------------------------------------\n");
+
+        op = leerOpcion();
+
+        switch (op) {
+            case 1:
+                desglosarDonaciones(1);
+                system("pause");
+                break;
+            case 2:
+                mostrarDepartamentos();
+                system("pause");
+                break;
+            case 3:
+                listarMunicipios();
+                system("pause");
+                break;
+            case 4:
+                porcentajeApoyosDepartamentos();
+                system("pause");
+                break;
+            case 0:
+                break;
+            default:
+                printf("\nOpcion no valida.\n");
+                system("pause");
+        }
+    } while (op != 0);
+}
+
+int leerClave(char clave[], int tam) {
+    int c, i = 0;
+
+    printf("Ingrese la clave: ");
+
+    while (1) {
+        c = getch();
+
+        if (c == 13) {
+            break;
+        }
+
+        if (c == 8) {
+            if (i > 0) {
+                i--;
+                printf("\b \b");
+            }
+        } else if (c >= 32 && c <= 126 && i < tam - 1) {
+            clave[i] = (char)c;
+            i++;
+            printf("*");
+        }
+    }
+
+    clave[i] = '\0';
+    printf("\n");
+    return i > 0;
+}
+
+int iniciarSesion() {
+    char usuario[30], clave[30];
+    int intento;
+
+    for (intento = 1; intento <= 3; intento++) {
+        system("cls");
+        printf("============================================\n");
+        printf("       FUNDACION COLOMBIA SOLIDARIA\n");
+        printf("============================================\n");
+        printf("Ingrese el usuario: ");
+        scanf("%29s", usuario);
+
+        if (!leerClave(clave, 30)) {
+            printf("La clave no puede estar vacia.\n");
+        } else if (iguales(usuario, "admin") && iguales(clave, "admin123")) {
+            return 1;
+        } else if (iguales(usuario, "contador") && iguales(clave, "cont123")) {
+            return 2;
+        } else if (iguales(usuario, "consulta") && iguales(clave, "consulta123")) {
+            return 3;
+        } else {
+            printf("Usuario o clave incorrectos. Intento %d de 3.\n", intento);
+        }
+
+        system("pause");
+    }
+
+    return 0;
+}
+
+void menuPrincipal() {
+    int perfil;
+
+    system("color 0B");
+
+    do {
+        perfil = iniciarSesion();
+
+        switch (perfil) {
+            case 1:
+                menuAdministrador();
+                break;
+            case 2:
+                menuContador();
+                break;
+            case 3:
+                menuPublico();
+                break;
+            case 0:
+                printf("No se pudo iniciar sesion.\n");
+                break;
+        }
+
+        if (perfil != 0) {
+            printf("\nSesion finalizada.\n");
+            system("pause");
+        }
+    } while (perfil != 0);
 }
