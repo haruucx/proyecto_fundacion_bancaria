@@ -94,7 +94,11 @@ void modificarPersona(struct Persona v[], int n) {
     }
 
     mostrarPersona(v[pos]);
-    printf("\n1. Nombre\n2. Municipio\n3. Telefono\n0. Cancelar\n");
+    tituloSeccion("MODIFICAR PERSONA");
+    opcionMenu("1", "Nombre");
+    opcionMenu("2", "Municipio");
+    opcionMenu("3", "Telefono");
+    opcionMenu("0", "Cancelar");
     op = leerOpcion();
 
     switch (op) {
