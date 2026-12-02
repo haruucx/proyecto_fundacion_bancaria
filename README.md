@@ -605,3 +605,65 @@ Además de las funciones propias del proyecto, el código utiliza funciones de l
 | `#ifndef`, `#define`, `#endif` | Evitan inclusiones múltiples de los encabezados. |
 
 **Alcance de este catálogo:** se enumeran todas las funciones definidas por el proyecto en los archivos `.c` de la rama `v7`, junto con las funciones estándar identificadas en el código revisado. Si se agrega, elimina o cambia una función en el código, este apartado debe actualizarse para conservar la correspondencia entre implementación y documentación.
+
+---
+
+# Cambios de la rama v8
+
+La rama v8 parte de v7 e incorpora los requisitos P4 y P6 de la lista de validaciones.
+
+## P4. Inicio de sesión y clave enmascarada
+
+Al iniciar el programa se solicita usuario y clave. La clave se captura carácter por carácter y en pantalla se muestra un asterisco (*) por cada carácter escrito. Se admite Retroceso para corregir la clave.
+
+Se permiten tres intentos por sesión. Los perfiles y credenciales iniciales de esta versión son:
+
+| Perfil | Usuario | Clave |
+|---|---|---|
+| Administrador | admin | admin123 |
+| Contador | contador | cont123 |
+| Consulta pública | consulta | consulta123 |
+
+Importante: estas credenciales están definidas directamente en funciones.c. Es un inicio de sesión básico para el alcance académico; no es un sistema de administración de usuarios ni almacena contraseñas cifradas. La lectura enmascarada usa getch() de conio.h, por lo que está orientada a la consola de Windows/MSYS2.
+
+Funciones nuevas:
+- leerClave(char clave[], int tam): captura la clave, muestra * y permite borrar caracteres con Retroceso.
+- iniciarSesion(): valida las credenciales y devuelve el perfil autorizado.
+
+## P6. Porcentaje de apoyos por departamento
+
+La estadística se calcula según el municipio de la entidad beneficiaria, no según la ubicación del donante.
+
+Al registrar una donación, el sistema solicita seleccionar una entidad beneficiaria existente mediante su NIT. El municipio de esa entidad permite identificar el departamento al que se atribuye el apoyo.
+
+El informe:
+1. Recorre las donaciones registradas.
+2. Busca la entidad beneficiaria relacionada con cada donación.
+3. Obtiene el municipio de la entidad y el departamento de ese municipio.
+4. Suma los valores de las donaciones por departamento.
+5. Calcula el porcentaje de cada departamento sobre el total de apoyos asignados.
+6. Muestra una barra de caracteres # proporcional al porcentaje.
+
+Fórmula utilizada:
+
+Porcentaje = (valor asignado al departamento / total de valores asignados) * 100
+
+La opción está disponible en el menú de administrador y en consulta pública.
+
+### Persistencia de la relación donación-entidad
+
+Para conservar compatibilidad con el formato anterior de donaciones.txt, la relación se almacena en un archivo separado llamado donaciones_entidades.txt. Cada relación ocupa dos líneas:
+
+1. Código de donación (DON001, por ejemplo).
+2. NIT de la entidad beneficiaria.
+
+Las donaciones que ya existían antes de v8 no tienen una relación automática con una entidad. Por eso no se incluyen en los porcentajes hasta que exista su relación correspondiente. Las nuevas donaciones sí guardan esa asociación al registrarse.
+
+## Archivos y funciones modificados en v8
+
+- estructuras.h: agrega nitEntidad a struct Donacion.
+- funciones.c y funciones.h: agregan el inicio de sesión y la captura enmascarada de claves; incorporan la opción de estadísticas a los menús.
+- donaciones.c y donaciones.h: solicitan la entidad beneficiaria y calculan porcentajes por departamento mediante barras.
+- archivos.c y archivos.h: guardan la relación entre el código de donación y el NIT de la entidad beneficiaria.
+
+Los requisitos P1, P2, P3 y P5 se conservan de v7: validación numérica de cédulas, nombres sin números, fechas válidas y valores de donación positivos.
