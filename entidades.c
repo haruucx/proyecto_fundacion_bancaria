@@ -17,11 +17,11 @@ int posicionEntidad(struct Entidad v[], int n, char nit[]) {
 }
 
 void mostrarEntidad(struct Entidad e) {
-    printf("\nNIT: %s\n", e.nit);
-    printf("Nombre: %s\n", e.nombre);
-    printf("Municipio: %s\n", e.municipio);
-    printf("Tipo de ayuda: %s\n", e.tipoAyuda);
-    printf("Representante: %s\n", e.representante);
+    mensajeInfo("\nNIT: %s\n", e.nit);
+    mensajeInfo("Nombre: %s\n", e.nombre);
+    mensajeInfo("Municipio: %s\n", e.municipio);
+    mensajeInfo("Tipo de ayuda: %s\n", e.tipoAyuda);
+    mensajeInfo("Representante: %s\n", e.representante);
 }
 
 void registrarEntidad(struct Entidad v[], int n) {
