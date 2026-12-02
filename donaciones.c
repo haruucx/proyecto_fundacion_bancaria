@@ -42,12 +42,12 @@ void registrarDonacion() {
     n = cargarDonaciones(v);
 
     if (n == -1) {
-        printf("Error en donaciones.txt\n");
+        mensajeError("Error en donaciones.txt\n");
         return;
     }
 
     if (n == MAX) {
-        printf("No hay espacio para mas donaciones.\n");
+        mensajeAviso("No hay espacio para mas donaciones.\n");
         return;
     }
 
@@ -57,18 +57,18 @@ void registrarDonacion() {
     }
 
     if (mayor >= 999) {
-        printf("Se alcanzo el maximo de codigos de donacion (DON999).\n");
+        mensajeAviso("Se alcanzo el maximo de codigos de donacion (DON999).\n");
         return;
     }
 
     snprintf(d.codigo, 15, "DON%03d", mayor + 1);
-    printf("\nCodigo de la donacion: %s\n", d.codigo);
+    mensajeInfo("\nCodigo de la donacion: %s\n", d.codigo);
     printf("\nTipo de donante\n1. Persona\n2. Empresa\n0. Cancelar\n");
     op = leerOpcion();
 
     if (op == 0) return;
     if (op != 1 && op != 2) {
-        printf("Opcion no valida.\n");
+        mensajeError("Opcion no valida.\n");
         return;
     }
 
@@ -82,18 +82,18 @@ void registrarDonacion() {
 
     existe = buscarDonante(d.tipo, d.documento, nombre);
     if (existe != 1) {
-        if (existe == -1) printf("El archivo de donantes tiene errores.\n");
-        else printf("El donante no esta registrado.\n");
+        if (existe == -1) mensajeError("El archivo de donantes tiene errores.\n");
+        else mensajeExito("El donante no esta registrado.\n");
         return;
     }
 
     cantidadEntidades = cargarEntidades(entidades);
     if (cantidadEntidades <= 0) {
-        printf("No hay entidades beneficiarias registradas.\n");
+        mensajeExito("No hay entidades beneficiarias registradas.\n");
         return;
     }
 
-    printf("\nEntidades beneficiarias\n");
+    mensajeInfo("\nEntidades beneficiarias\n");
     for (i = 0; i < cantidadEntidades; i++) {
         printf("%s - %s\n", entidades[i].nit, entidades[i].nombre);
     }
@@ -106,7 +106,7 @@ void registrarDonacion() {
     }
 
     if (!existe) {
-        printf("La entidad beneficiaria no esta registrada.\n");
+        mensajeExito("La entidad beneficiaria no esta registrada.\n");
         return;
     }
 
@@ -125,11 +125,11 @@ void desglosarDonaciones(int publico) {
 
     n = cargarDonaciones(v);
     if (n == -1) {
-        printf("Error en donaciones.txt\n");
+        mensajeError("Error en donaciones.txt\n");
         return;
     }
     if (n == 0) {
-        printf("No hay donaciones registradas.\n");
+        mensajeExito("No hay donaciones registradas.\n");
         return;
     }
 
@@ -158,8 +158,8 @@ void desglosarDonaciones(int publico) {
         total += v[i].valor;
     }
 
-    printf("\nCantidad de donaciones: %d\n", n);
-    printf("Total de donaciones: $%lld\n", total);
+    mensajeInfo("\nCantidad de donaciones: %d\n", n);
+    mensajeInfo("Total de donaciones: $%lld\n", total);
 }
 
 static int buscarDepartamentoDonacion(char codigo[], char departamento[]) {
@@ -209,7 +209,7 @@ void porcentajeApoyosDepartamentos() {
     nd = cargarDepartamentos(departamentos);
 
     if (n <= 0 || nd <= 0) {
-        printf("No hay donaciones o departamentos para generar el informe.\n");
+        mensajeAviso("No hay donaciones o departamentos para generar el informe.\n");
         return;
     }
 
@@ -227,11 +227,11 @@ void porcentajeApoyosDepartamentos() {
     }
 
     if (total == 0) {
-        printf("No hay apoyos asociados a entidades beneficiarias.\n");
+        mensajeAviso("No hay apoyos asociados a entidades beneficiarias.\n");
         return;
     }
 
-    printf("\nPORCENTAJE DE APOYOS POR DEPARTAMENTO\n");
+    mensajeInfo("\nPORCENTAJE DE APOYOS POR DEPARTAMENTO\n");
     printf("Cada barra representa la participacion sobre el total asignado.\n\n");
 
     for (i = 0; i < nd; i++) {
@@ -244,6 +244,6 @@ void porcentajeApoyosDepartamentos() {
         }
     }
 
-    printf("\nTotal de apoyos asignados: $%lld\n", total);
-    printf("Donaciones con entidad beneficiaria: %d de %d\n", asignadas, n);
+    mensajeInfo("\nTotal de apoyos asignados: $%lld\n", total);
+    mensajeInfo("Donaciones con entidad beneficiaria: %d de %d\n", asignadas, n);
 }
