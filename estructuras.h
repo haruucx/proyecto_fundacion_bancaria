@@ -35,6 +35,7 @@ struct Donacion {
     char documento[20];
     long long valor;
     char concepto[100];
+    char nitEntidad[20];
 };
 
 struct Entidad {
