@@ -138,12 +138,12 @@ int leerMunicipio(char destino[]) {
 
         existe = existeMunicipio(destino);
         if (existe == 0) {
-            printf("El municipio no existe.\n");
+            mensajeError("El municipio no existe.\n");
         }
     } while (existe == 0);
 
     if (existe == -1) {
-        printf("No se pudo abrir municipios.txt\n");
+        mensajeError("No se pudo abrir municipios.txt\n");
         return 0;
     }
 
@@ -191,14 +191,14 @@ void agregarPersona(struct Persona p) {
     FILE *archivo = fopen("personas.txt", "a");
 
     if (archivo == NULL) {
-        printf("No se pudo abrir el archivo.\n");
+        mensajeError("No se pudo abrir el archivo.\n");
         return;
     }
 
     fprintf(archivo, "%s\n%s\n%s\n%s\n",
             p.cedula, p.nombre, p.municipio, p.telefono);
     fclose(archivo);
-    printf("Persona registrada.\n");
+    mensajeExito("Persona registrada.\n");
 }
 
 void guardarPersonas(struct Persona v[], int n) {
@@ -206,7 +206,7 @@ void guardarPersonas(struct Persona v[], int n) {
     FILE *archivo = fopen("personas.txt", "w");
 
     if (archivo == NULL) {
-        printf("No se pudo abrir el archivo.\n");
+        mensajeError("No se pudo abrir el archivo.\n");
         return;
     }
 
@@ -216,7 +216,7 @@ void guardarPersonas(struct Persona v[], int n) {
     }
 
     fclose(archivo);
-    printf("Persona modificada.\n");
+    mensajeExito("Persona modificada.\n");
 }
 
 int cargarEntidades(struct Entidad v[]) {
@@ -262,14 +262,14 @@ void agregarEntidad(struct Entidad e) {
     FILE *archivo = fopen("entidades.txt", "a");
 
     if (archivo == NULL) {
-        printf("No se pudo abrir el archivo.\n");
+        mensajeError("No se pudo abrir el archivo.\n");
         return;
     }
 
     fprintf(archivo, "%s\n%s\n%s\n%s\n%s\n",
             e.nit, e.nombre, e.municipio, e.tipoAyuda, e.representante);
     fclose(archivo);
-    printf("Entidad registrada.\n");
+    mensajeExito("Entidad registrada.\n");
 }
 
 void guardarEntidades(struct Entidad v[], int n) {
@@ -277,7 +277,7 @@ void guardarEntidades(struct Entidad v[], int n) {
     FILE *archivo = fopen("entidades.txt", "w");
 
     if (archivo == NULL) {
-        printf("No se pudo abrir el archivo.\n");
+        mensajeError("No se pudo abrir el archivo.\n");
         return;
     }
 
@@ -288,7 +288,7 @@ void guardarEntidades(struct Entidad v[], int n) {
     }
 
     fclose(archivo);
-    printf("Entidad modificada.\n");
+    mensajeExito("Entidad modificada.\n");
 }
 
 int cargarDepartamentos(struct Departamento v[]) {
@@ -329,7 +329,7 @@ void guardarDepartamentos(struct Departamento v[], int n) {
     FILE *archivo = fopen("departamentos.txt", "w");
 
     if (archivo == NULL) {
-        printf("No se pudo abrir el archivo.\n");
+        mensajeError("No se pudo abrir el archivo.\n");
         return;
     }
 
@@ -338,7 +338,7 @@ void guardarDepartamentos(struct Departamento v[], int n) {
     }
 
     fclose(archivo);
-    printf("Departamento guardado.\n");
+    mensajeExito("Departamento guardado.\n");
 }
 
 int cargarMunicipios(struct Municipio v[]) {
@@ -382,7 +382,7 @@ void guardarMunicipios(struct Municipio v[], int n) {
     FILE *archivo = fopen("municipios.txt", "w");
 
     if (archivo == NULL) {
-        printf("No se pudo abrir el archivo.\n");
+        mensajeError("No se pudo abrir el archivo.\n");
         return;
     }
 
@@ -392,7 +392,7 @@ void guardarMunicipios(struct Municipio v[], int n) {
     }
 
     fclose(archivo);
-    printf("Municipio guardado.\n");
+    mensajeExito("Municipio guardado.\n");
 }
 
 int cargarEmpresas(struct Empresa v[]) {
@@ -436,14 +436,14 @@ void agregarEmpresa(struct Empresa e) {
     FILE *archivo = fopen("empresas.txt", "a");
 
     if (archivo == NULL) {
-        printf("No se pudo abrir el archivo.\n");
+        mensajeError("No se pudo abrir el archivo.\n");
         return;
     }
 
     fprintf(archivo, "%s\n%s\n%s\n%s\n",
             e.nit, e.razonSocial, e.sector, e.municipio);
     fclose(archivo);
-    printf("Empresa registrada.\n");
+    mensajeExito("Empresa registrada.\n");
 }
 
 void guardarEmpresas(struct Empresa v[], int n) {
@@ -451,7 +451,7 @@ void guardarEmpresas(struct Empresa v[], int n) {
     FILE *archivo = fopen("empresas.txt", "w");
 
     if (archivo == NULL) {
-        printf("No se pudo abrir el archivo.\n");
+        mensajeError("No se pudo abrir el archivo.\n");
         return;
     }
 
@@ -461,7 +461,7 @@ void guardarEmpresas(struct Empresa v[], int n) {
     }
 
     fclose(archivo);
-    printf("Empresa modificada.\n");
+    mensajeExito("Empresa modificada.\n");
 }
 
 int cargarDonaciones(struct Donacion v[]) {
@@ -513,7 +513,7 @@ int agregarDonacion(struct Donacion d) {
     FILE *archivo = fopen("donaciones.txt", "a");
 
     if (archivo == NULL) {
-        printf("No se pudo abrir el archivo.\n");
+        mensajeError("No se pudo abrir el archivo.\n");
         return 0;
     }
 
@@ -523,12 +523,12 @@ int agregarDonacion(struct Donacion d) {
 
     archivo = fopen("donaciones_entidades.txt", "a");
     if (archivo == NULL) {
-        printf("No se pudo guardar la entidad beneficiaria de la donacion.\n");
+        mensajeError("No se pudo guardar la entidad beneficiaria de la donacion.\n");
         return 0;
     }
 
     fprintf(archivo, "%s\n%s\n", d.codigo, d.nitEntidad);
     fclose(archivo);
-    printf("Donacion registrada.\n");
+    mensajeExito("Donacion registrada.\n");
     return 1;
 }
