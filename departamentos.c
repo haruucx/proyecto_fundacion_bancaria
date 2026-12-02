@@ -17,8 +17,8 @@ int posicionDepartamento(struct Departamento v[], int n, char codigo[]) {
 }
 
 void mostrarDepartamento(struct Departamento d) {
-    printf("\nCodigo: %s\n", d.codigo);
-    printf("Nombre: %s\n", d.nombre);
+    mensajeInfo("\nCodigo: %s\n", d.codigo);
+    mensajeInfo("Nombre: %s\n", d.nombre);
 }
 
 void registrarDepartamento(struct Departamento v[], int n) {
