@@ -520,6 +520,15 @@ int agregarDonacion(struct Donacion d) {
     fprintf(archivo, "%s\n%s\n%s\n%s\n%lld\n%s\n",
             d.codigo, d.fecha, d.tipo, d.documento, d.valor, d.concepto);
     fclose(archivo);
-    printf("Donacion registrada.\n");
+
+    archivo = fopen("donaciones_entidades.txt", "a");
+    if (archivo == NULL) {
+        printf("No se pudo guardar la entidad beneficiaria de la donacion.\\n");
+        return 0;
+    }
+
+    fprintf(archivo, "%s\\n%s\\n", d.codigo, d.nitEntidad);
+    fclose(archivo);
+    printf("Donacion registrada.\\n");
     return 1;
 }
