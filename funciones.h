@@ -12,6 +12,7 @@ int leerNumero(char mensaje[], char destino[], int tam);
 int leerNombre(char mensaje[], char destino[], int tam);
 int hayLetra(char texto[]);
 int leerTexto(char mensaje[], char destino[], int tam);
+int valorValido(char texto[]);
 int leerValor(char mensaje[], char destino[], int tam, long long *valor);
 int codigoValido(char codigo[], char prefijo[], int digitos);
 int fechaNoFutura(char fecha[]);

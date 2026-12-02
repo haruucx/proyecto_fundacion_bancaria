@@ -100,11 +100,13 @@ Cada dato va en **una línea**, en este orden y sin líneas vacías:
 
 - Cédulas, NIT, teléfonos y códigos de departamento/municipio: solo números.
 - Nombres de personas, representantes, departamentos y municipios: solo letras (con tildes y ñ) y espacios.
-- Razón social, sector, nombre de entidad, tipo de ayuda y concepto: deben contener letras.
-- Códigos de donación: formato `DON` + 3 dígitos (ej. `DON023`), validado también al leer `donaciones.txt`.
-- Valores monetarios: solo dígitos, mayores que cero (sin letras, signos ni negativos).
+- Sector económico y tipo de ayuda: solo letras y espacios.
+- Razón social, nombre de entidad y concepto: pueden llevar números, pero deben contener letras.
+- Códigos de donación: formato `DON` + 3 dígitos (ej. `DON023`). El consecutivo toma el mayor código existente + 1.
+- Valores monetarios: solo dígitos, mayores que cero y de máximo 12 dígitos (sin letras, signos ni negativos).
 - Fechas: formato `AAAA-MM-DD`, existentes (incluye años bisiestos), desde 1900 y no posteriores a hoy.
-- Identificadores (cédula, NIT, códigos): no se permiten duplicados.
+- Identificadores (cédula, NIT, códigos): no se permiten duplicados, ni al registrar ni al leer los `.txt`.
+- Al leer los `.txt` se rechaza el archivo si hay datos inconsistentes (códigos mal formados, fechas futuras, valores inválidos, repetidos).
 - El donante debe existir y corresponder al tipo elegido (persona → cédula, empresa → NIT).
 
 </details>

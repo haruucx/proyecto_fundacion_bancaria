@@ -4,6 +4,43 @@
 #include "archivos.h"
 #include "funciones.h"
 
+/* Funciones para detectar identificadores repetidos dentro de los .txt */
+static int repetidoPersona(struct Persona v[], int n, char k[]) {
+    int i;
+    for (i = 0; i < n; i++) if (iguales(v[i].cedula, k)) return 1;
+    return 0;
+}
+
+static int repetidoEmpresa(struct Empresa v[], int n, char k[]) {
+    int i;
+    for (i = 0; i < n; i++) if (iguales(v[i].nit, k)) return 1;
+    return 0;
+}
+
+static int repetidoEntidad(struct Entidad v[], int n, char k[]) {
+    int i;
+    for (i = 0; i < n; i++) if (iguales(v[i].nit, k)) return 1;
+    return 0;
+}
+
+static int repetidoDepartamento(struct Departamento v[], int n, char k[]) {
+    int i;
+    for (i = 0; i < n; i++) if (iguales(v[i].codigo, k)) return 1;
+    return 0;
+}
+
+static int repetidoMunicipio(struct Municipio v[], int n, char k[]) {
+    int i;
+    for (i = 0; i < n; i++) if (iguales(v[i].codigo, k)) return 1;
+    return 0;
+}
+
+static int repetidoDonacion(struct Donacion v[], int n, char k[]) {
+    int i;
+    for (i = 0; i < n; i++) if (iguales(v[i].codigo, k)) return 1;
+    return 0;
+}
+
 int leerCampo(FILE *archivo, char destino[], int tam) {
     char linea[200];
     int i, largo;
@@ -108,7 +145,9 @@ int cargarPersonas(struct Persona v[]) {
         if (n == MAX ||
             leerCampo(archivo, p.nombre, 60) != 1 ||
             leerCampo(archivo, p.municipio, 10) != 1 ||
-            leerCampo(archivo, p.telefono, 20) != 1) {
+            leerCampo(archivo, p.telefono, 20) != 1 ||
+            !soloNumeros(p.cedula) || !soloNumeros(p.telefono) ||
+            !soloLetras(p.nombre) || repetidoPersona(v, n, p.cedula)) {
             estado = -1;
         } else {
             v[n] = p;
@@ -175,7 +214,8 @@ int cargarEntidades(struct Entidad v[]) {
             leerCampo(archivo, e.nombre, 60) != 1 ||
             leerCampo(archivo, e.municipio, 10) != 1 ||
             leerCampo(archivo, e.tipoAyuda, 50) != 1 ||
-            leerCampo(archivo, e.representante, 60) != 1) {
+            leerCampo(archivo, e.representante, 60) != 1 ||
+            !soloNumeros(e.nit) || repetidoEntidad(v, n, e.nit)) {
             estado = -1;
         } else {
             v[n] = e;
@@ -239,7 +279,8 @@ int cargarDepartamentos(struct Departamento v[]) {
     estado = leerCampo(archivo, d.codigo, 10);
 
     while (estado == 1) {
-        if (n == MAX || leerCampo(archivo, d.nombre, 40) != 1) {
+        if (n == MAX || leerCampo(archivo, d.nombre, 40) != 1 ||
+            !soloNumeros(d.codigo) || repetidoDepartamento(v, n, d.codigo)) {
             estado = -1;
         } else {
             v[n] = d;
@@ -289,7 +330,8 @@ int cargarMunicipios(struct Municipio v[]) {
     while (estado == 1) {
         if (n == MAX ||
             leerCampo(archivo, m.nombre, 40) != 1 ||
-            leerCampo(archivo, m.departamento, 10) != 1) {
+            leerCampo(archivo, m.departamento, 10) != 1 ||
+            !soloNumeros(m.codigo) || repetidoMunicipio(v, n, m.codigo)) {
             estado = -1;
         } else {
             v[n] = m;
@@ -341,7 +383,8 @@ int cargarEmpresas(struct Empresa v[]) {
         if (n == MAX ||
             leerCampo(archivo, e.razonSocial, 60) != 1 ||
             leerCampo(archivo, e.sector, 40) != 1 ||
-            leerCampo(archivo, e.municipio, 10) != 1) {
+            leerCampo(archivo, e.municipio, 10) != 1 ||
+            !soloNumeros(e.nit) || repetidoEmpresa(v, n, e.nit)) {
             estado = -1;
         } else {
             v[n] = e;
@@ -395,7 +438,6 @@ int cargarDonaciones(struct Donacion v[]) {
     struct Donacion d;
     char valor[20];
     int n = 0;
-    int i, repetido = 0;
     int estado;
     FILE *archivo = fopen("donaciones.txt", "r");
 
@@ -412,24 +454,14 @@ int cargarDonaciones(struct Donacion v[]) {
             leerCampo(archivo, d.documento, 20) != 1 ||
             leerCampo(archivo, valor, 20) != 1 ||
             leerCampo(archivo, d.concepto, 100) != 1 ||
-            !soloNumeros(valor) || atoll(valor) <= 0 ||
-            !codigoValido(d.codigo, "DON", 3) || !fechaValida(d.fecha) ||
+            !valorValido(valor) ||
+            !codigoValido(d.codigo, "DON", 3) ||
+            repetidoDonacion(v, n, d.codigo) ||
+            !fechaValida(d.fecha) || !fechaNoFutura(d.fecha) ||
             (!iguales(d.tipo, "P") && !iguales(d.tipo, "E")) ||
             !soloNumeros(d.documento)) {
             estado = -1;
         } else {
-            repetido = 0;
-
-            for (i = 0; i < n; i++) {
-                if (iguales(v[i].codigo, d.codigo)) {
-                    repetido = 1;
-                }
-            }
-        }
-
-        if (estado == 1 && repetido == 1) {
-            estado = -1;
-        } else if (estado == 1) {
             d.valor = atoll(valor);
             v[n] = d;
             n++;

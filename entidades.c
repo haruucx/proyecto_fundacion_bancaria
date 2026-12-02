@@ -51,7 +51,7 @@ void registrarEntidad(struct Entidad v[], int n) {
         return;
     }
 
-    if (!leerTexto("Ingrese el tipo de ayuda: ", e.tipoAyuda, 50)) {
+    if (!leerNombre("Ingrese el tipo de ayuda: ", e.tipoAyuda, 50)) {
         return;
     }
 
@@ -114,7 +114,7 @@ void modificarEntidad(struct Entidad v[], int n) {
             }
             break;
         case 3:
-            if (leerTexto("Ingrese el tipo de ayuda: ", v[pos].tipoAyuda, 50)) {
+            if (leerNombre("Ingrese el tipo de ayuda: ", v[pos].tipoAyuda, 50)) {
                 guardarEntidades(v, n);
             }
             break;

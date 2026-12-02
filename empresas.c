@@ -46,7 +46,7 @@ void registrarEmpresa(struct Empresa v[], int n) {
         return;
     }
 
-    if (!leerTexto("Ingrese el sector economico: ", e.sector, 40)) {
+    if (!leerNombre("Ingrese el sector economico: ", e.sector, 40)) {
         return;
     }
 
@@ -105,7 +105,7 @@ void modificarEmpresa(struct Empresa v[], int n) {
             }
             break;
         case 2:
-            if (leerTexto("Ingrese el sector economico: ", v[pos].sector, 40)) {
+            if (leerNombre("Ingrese el sector economico: ", v[pos].sector, 40)) {
                 guardarEmpresas(v, n);
             }
             break;

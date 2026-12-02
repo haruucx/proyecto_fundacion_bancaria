@@ -44,7 +44,7 @@ void registrarDonacion() {
     struct Donacion d;
     char valor[13];
     char nombre[60];
-    int i, n, op, existe;
+    int i, n, op, existe, mayor;
 
     avisoCancelar();
 
@@ -61,14 +61,20 @@ void registrarDonacion() {
     }
 
     /* Como las donaciones no se eliminan, el consecutivo no se repite */
-    snprintf(d.codigo, 15, "DON%03d", n + 1);
+    mayor = 0;
 
     for (i = 0; i < n; i++) {
-        if (iguales(v[i].codigo, d.codigo)) {
-            printf("El codigo %s ya existe. Revise donaciones.txt\n", d.codigo);
-            return;
+        if (atoi(v[i].codigo + 3) > mayor) {
+            mayor = atoi(v[i].codigo + 3);
         }
     }
+
+    if (mayor >= 999) {
+        printf("Se alcanzo el maximo de codigos de donacion (DON999).\n");
+        return;
+    }
+
+    snprintf(d.codigo, 15, "DON%03d", mayor + 1);
 
     printf("\nCodigo de la donacion: %s\n", d.codigo);
 

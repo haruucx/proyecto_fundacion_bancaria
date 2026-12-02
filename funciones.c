@@ -195,6 +195,24 @@ int leerTexto(char mensaje[], char destino[], int tam) {
     return 1;
 }
 
+#define MAX_DIGITOS_VALOR 12
+
+/* Retorna 1 si es un valor monetario correcto: solo digitos, mayor que cero
+   y de maximo 12 digitos (asi nunca desborda long long) */
+int valorValido(char texto[]) {
+    int i = 0;
+
+    if (!soloNumeros(texto) || (int)strlen(texto) > MAX_DIGITOS_VALOR) {
+        return 0;
+    }
+
+    while (texto[i] == '0') {
+        i++;
+    }
+
+    return texto[i] != '\0';
+}
+
 /* Valor monetario: solo digitos, mayor que cero, sin letras ni negativos */
 int leerValor(char mensaje[], char destino[], int tam, long long *valor) {
     int valido;
@@ -210,7 +228,9 @@ int leerValor(char mensaje[], char destino[], int tam, long long *valor) {
             printf("El valor no puede ser negativo.\n");
         } else if (!soloNumeros(destino)) {
             printf("Ingrese solamente numeros, sin letras, puntos ni comas.\n");
-        } else if (atoll(destino) <= 0) {
+        } else if ((int)strlen(destino) > MAX_DIGITOS_VALOR) {
+            printf("El valor es demasiado grande (maximo %d digitos).\n", MAX_DIGITOS_VALOR);
+        } else if (!valorValido(destino)) {
             printf("El valor debe ser mayor que cero.\n");
         } else {
             valido = 1;
