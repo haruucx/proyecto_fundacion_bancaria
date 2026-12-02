@@ -30,7 +30,7 @@ void registrarEntidad(struct Entidad v[], int n) {
     avisoCancelar();
 
     if (n == MAX) {
-        printf("No hay espacio para mas entidades.\n");
+        mensajeAviso("No hay espacio para mas entidades.\n");
         return;
     }
 
@@ -39,7 +39,7 @@ void registrarEntidad(struct Entidad v[], int n) {
     }
 
     if (posicionEntidad(v, n, e.nit) != -1) {
-        printf("El NIT ya esta registrado.\n");
+        mensajeError("El NIT ya esta registrado.\n");
         return;
     }
 
@@ -75,7 +75,7 @@ void consultarEntidad(struct Entidad v[], int n) {
     pos = posicionEntidad(v, n, nit);
 
     if (pos == -1) {
-        printf("Entidad no encontrada.\n");
+        mensajeError("Entidad no encontrada.\n");
     } else {
         mostrarEntidad(v[pos]);
     }
@@ -94,7 +94,7 @@ void modificarEntidad(struct Entidad v[], int n) {
     pos = posicionEntidad(v, n, nit);
 
     if (pos == -1) {
-        printf("Entidad no encontrada.\n");
+        mensajeError("Entidad no encontrada.\n");
         return;
     }
 
@@ -126,7 +126,7 @@ void modificarEntidad(struct Entidad v[], int n) {
         case 0:
             break;
         default:
-            printf("Opcion no valida.\n");
+            mensajeError("Opcion no valida.\n");
     }
 }
 
@@ -134,7 +134,7 @@ void listarEntidades(struct Entidad v[], int n) {
     int i;
 
     if (n == 0) {
-        printf("No hay entidades registradas.\n");
+        mensajeExito("No hay entidades registradas.\n");
     }
 
     for (i = 0; i < n; i++) {
@@ -161,7 +161,7 @@ void menuEntidades() {
             n = cargarEntidades(v);
 
             if (n == -1) {
-                printf("Error en entidades.txt\n");
+                mensajeError("Error en entidades.txt\n");
             } else {
                 switch (op) {
                     case 1:
@@ -177,7 +177,7 @@ void menuEntidades() {
                         listarEntidades(v, n);
                         break;
                     default:
-                        printf("Opcion no valida.\n");
+                        mensajeError("Opcion no valida.\n");
                 }
             }
 
