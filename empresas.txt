@@ -1,12 +1,8 @@
 001
-Asociacion S.A.S
-Publico
-1
-002
-Benefica
-Privado
-3
-003
+Empresa Donante A
 Benefico
+01
+002
+Empresa Donante B
 Privado
-4
+02

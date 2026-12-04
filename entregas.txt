@@ -1,5 +1,5 @@
 ENT001
 2026-12-04
-001
-1000
-Ayuda alimentaria
+1
+40000000
+Dinero

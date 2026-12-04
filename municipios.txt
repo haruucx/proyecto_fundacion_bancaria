@@ -1,24 +1,6 @@
-1
+01
 Pereira
 1
-2
-Dosquebradas
-1
-3
+02
 Quibdo
 2
-4
-B Solano
-2
-5
-Apia
-1
-6
-Cali
-4
-7
-Palmira
-4
-8
-Buenaventura
-4
