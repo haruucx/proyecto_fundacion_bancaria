@@ -5,6 +5,8 @@ Aplicación de consola desarrollada en C11 para registrar donantes, entidades be
 
 ## Requisitos
 
+La rama `v11` ejecuta una compilación automática en GitHub Actions al recibir cambios.
+
 - Windows 10/11.
 - GCC de MSYS2 UCRT64.
 - Compilación en C11.
