@@ -13,9 +13,7 @@ static int cmpResumen(const void *a,const void *b) {
     if(x->total>y->total) return -1;
     return strcmp(x->nombre,y->nombre);
 }
-static int buscarResumen(struct Resumen v[],int n,char id[]) {
-    int i; for(i=0;i<n;i++) if(iguales(v[i].id,id)) return i; return -1;
-}
+
 void informeDonantes(int publico) {
     struct Donacion d[MAX]; struct Persona p[MAX]; struct Empresa e[MAX];
     int nd=cargarDonaciones(d),np=cargarPersonas(p),ne=cargarEmpresas(e),i,j;
