@@ -1,7 +1,7 @@
 @echo off
 setlocal
 
-set "MINGW_BIN=D:\msys64\ucrt64\bin"
+set "MINGW_BIN=C:\msys64\ucrt64\bin"
 
 if not exist "%MINGW_BIN%\gcc.exe" goto gcc_no_encontrado
 
@@ -26,6 +26,6 @@ exit /b 1
 
 :gcc_no_encontrado
 echo No se encontro GCC en "%MINGW_BIN%".
-echo Verifica que MSYS2 este instalado en D:\msys64.
+echo Verifica que MSYS2 este instalado en C:\msys64.
 pause
 exit /b 1
