@@ -70,22 +70,16 @@ int leerCampo(FILE *archivo, char destino[], int tam) {
 /* Retorna 1 si el codigo existe en departamentos.txt */
 int existeDepartamento(char codigo[]) {
     char cod[10], nombre[40];
-    int encontrado = 0;
+    int encontrado = 0, a, b;
     FILE *archivo = fopen("departamentos.txt", "r");
-
-    if (archivo == NULL) {
-        return 0;
+    if (archivo == NULL) return -1;
+    while ((a = leerCampo(archivo, cod, 10)) == 1) {
+        b = leerCampo(archivo, nombre, 40);
+        if (b != 1) { fclose(archivo); return -1; }
+        if (iguales(cod, codigo)) encontrado = 1;
     }
-
-    while (leerCampo(archivo, cod, 10) == 1 &&
-           leerCampo(archivo, nombre, 40) == 1) {
-        if (iguales(cod, codigo)) {
-            encontrado = 1;
-        }
-    }
-
     fclose(archivo);
-    return encontrado;
+    return a == -1 ? -1 : encontrado;
 }
 
 int existeMunicipio(char codigo[]) {
@@ -358,7 +352,7 @@ int cargarMunicipios(struct Municipio v[]) {
             leerCampo(archivo, m.nombre, 40) != 1 ||
             leerCampo(archivo, m.departamento, 10) != 1 ||
             !soloNumeros(m.codigo) || !soloLetras(m.nombre) ||
-            !existeDepartamento(m.departamento) ||
+            existeDepartamento(m.departamento) != 1 ||
             repetidoMunicipio(v, n, m.codigo)) {
             estado = -1;
         } else {
@@ -464,19 +458,47 @@ void guardarEmpresas(struct Empresa v[], int n) {
     mensajeExito("Empresa modificada.\n");
 }
 
+static int validarRelacionesDonacion(struct Donacion v[], int n) {
+    struct Entidad entidades[MAX];
+    char codigo[15], nit[20];
+    int ne = cargarEntidades(entidades), i, j, encontrados, pares = 0;
+    FILE *f;
+    if (ne < 0) return -1;
+    f = fopen("donaciones_entidades.txt", "r");
+    if (!f) return -1;
+    while (fscanf(f, "%14s%19s", codigo, nit) == 2) {
+        int codigoExiste = 0, entidadExiste = 0;
+        for (i = 0; i < n; i++) if (iguales(v[i].codigo, codigo)) codigoExiste++;
+        for (i = 0; i < ne; i++) if (iguales(entidades[i].nit, nit)) entidadExiste = 1;
+        if (codigoExiste != 1 || !entidadExiste || ++pares > MAX) {
+            fclose(f);
+            return -1;
+        }
+    }
+    if (!feof(f)) { fclose(f); return -1; }
+    fclose(f);
+    if (pares != n) return -1;
+    for (i = 0; i < n; i++) {
+        encontrados = 0;
+        f = fopen("donaciones_entidades.txt", "r");
+        if (!f) return -1;
+        while (fscanf(f, "%14s%19s", codigo, nit) == 2)
+            if (iguales(codigo, v[i].codigo)) encontrados++;
+        fclose(f);
+        if (encontrados != 1) return -1;
+    }
+    return 1;
+}
+
 int cargarDonaciones(struct Donacion v[]) {
     struct Donacion d;
+    struct Persona personas[MAX];
+    struct Empresa empresas[MAX];
     char valor[20];
-    int n = 0;
-    int estado;
+    int n = 0, estado, np, ne, i, existe;
     FILE *archivo = fopen("donaciones.txt", "r");
-
-    if (archivo == NULL) {
-        return 0;
-    }
-
+    if (archivo == NULL) return 0;
     estado = leerCampo(archivo, d.codigo, 15);
-
     while (estado == 1) {
         if (n == MAX ||
             leerCampo(archivo, d.fecha, 11) != 1 ||
@@ -484,8 +506,7 @@ int cargarDonaciones(struct Donacion v[]) {
             leerCampo(archivo, d.documento, 20) != 1 ||
             leerCampo(archivo, valor, 20) != 1 ||
             leerCampo(archivo, d.concepto, 100) != 1 ||
-            !valorValido(valor) ||
-            !codigoValido(d.codigo, "DON", 3) ||
+            !valorValido(valor) || !codigoValido(d.codigo, "DON", 3) ||
             repetidoDonacion(v, n, d.codigo) ||
             !fechaValida(d.fecha) || !fechaNoFutura(d.fecha) ||
             !hayLetra(d.concepto) ||
@@ -494,18 +515,29 @@ int cargarDonaciones(struct Donacion v[]) {
             estado = -1;
         } else {
             d.valor = atoll(valor);
-            v[n] = d;
-            n++;
+            v[n++] = d;
             estado = leerCampo(archivo, d.codigo, 15);
         }
     }
-
     fclose(archivo);
-
-    if (estado == -1) {
-        return -1;
+    if (estado == -1) return -1;
+    np = cargarPersonas(personas);
+    ne = cargarEmpresas(empresas);
+    if (np < 0 || ne < 0) return -1;
+    for (i = 0; i < n; i++) {
+        existe = 0;
+        if (iguales(v[i].tipo, "P")) {
+            int j;
+            for (j = 0; j < np; j++)
+                if (iguales(personas[j].cedula, v[i].documento)) existe = 1;
+        } else {
+            int j;
+            for (j = 0; j < ne; j++)
+                if (iguales(empresas[j].nit, v[i].documento)) existe = 1;
+        }
+        if (!existe) return -1;
     }
-
+    if (validarRelacionesDonacion(v, n) != 1) return -1;
     return n;
 }
 
