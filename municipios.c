@@ -176,10 +176,13 @@ void listarMunicipios() {
 
     n = cargarMunicipios(v);
 
-    if (n == -1) {
+    if (n < 0) {
         mensajeError("Error en municipios.txt\n");
-    } else if (n == 0) {
-        mensajeExito("No hay municipios registrados.\n");
+        return;
+    }
+    if (n == 0) {
+        mensajeAviso("No hay municipios registrados.\n");
+        return;
     }
 
     for (i = 0; i < n; i++) {
