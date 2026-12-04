@@ -183,8 +183,8 @@ int leerOpcion() {
 
     leerLinea("Ingrese una opcion: ", texto, 200);
 
-    if (soloNumeros(texto) && strlen(texto) == 1) {
-        return texto[0] - '0';
+    if (soloNumeros(texto) && strlen(texto) <= 2) {
+        return atoi(texto);
     }
 
     return -1;
