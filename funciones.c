@@ -12,6 +12,9 @@
 #include "departamentos.h"
 #include "municipios.h"
 #include "donaciones.h"
+#include "entregas.h"
+#include "informes.h"
+#include "usuarios.h"
 
 /* Lee una linea completa. Se puede borrar con Retroceso antes de Enter */
 void leerLinea(char mensaje[], char destino[], int tam) {
@@ -436,7 +439,7 @@ void encabezado(char titulo[], char perfil[]) {
     colorTexto(10);
     printf("  Bienvenido: %s\n", perfil);
     colorTexto(8);
-    printf("  VERSION 9\n");
+    printf("  VERSION 10\n");
     printf("  ----------------------------------------------------\n");
     colorTexto(7);
 }
@@ -470,6 +473,10 @@ void menuAdministrador() {
         opcionMenu("06", "Registrar donacion");
         opcionMenu("07", "Desglosar donaciones");
         opcionMenu("08", "Porcentaje de apoyos por departamento");
+        opcionMenu("09", "Registrar entrega de recursos");
+        opcionMenu("10", "Consultar entregas");
+        opcionMenu("11", "Informes y estadisticas");
+        opcionMenu("12", "Administrar credenciales");
         opcionMenu("00", "Cerrar sesion");
         pieMenu();
 
@@ -503,10 +510,18 @@ void menuAdministrador() {
                 porcentajeApoyosDepartamentos();
                 system("pause");
                 break;
+            case 9:
+                registrarEntrega(); system("pause"); break;
+            case 10:
+                consultarEntregas(0); system("pause"); break;
+            case 11:
+                menuInformes(0); break;
+            case 12:
+                menuUsuarios(); break;
             case 0:
                 break;
             default:
-                mensajeError("\nOpcion no valida.\n");
+                mensajeError("\\nOpcion no valida.\\n");
                 system("pause");
         }
     } while (op != 0);
@@ -519,7 +534,11 @@ void menuContador() {
         system("cls");
         encabezado("MENU DE CONTADOR", "CONTADOR");
         opcionMenu("01", "Registrar donacion");
-        opcionMenu("02", "Desglosar donaciones");
+        opcionMenu("02", "Consultar donaciones");
+        opcionMenu("03", "Registrar entrega de recursos");
+        opcionMenu("04", "Consultar entregas");
+        opcionMenu("05", "Consultar ingresos, egresos y saldo");
+        opcionMenu("06", "Generar informes");
         opcionMenu("00", "Cerrar sesion");
         pieMenu();
 
@@ -534,10 +553,14 @@ void menuContador() {
                 desglosarDonaciones(0);
                 system("pause");
                 break;
+            case 3: registrarEntrega(); system("pause"); break;
+            case 4: consultarEntregas(0); system("pause"); break;
+            case 5: consultarSaldo(); system("pause"); break;
+            case 6: menuInformes(0); break;
             case 0:
                 break;
             default:
-                mensajeError("\nOpcion no valida.\n");
+                mensajeError("\\nOpcion no valida.\\n");
                 system("pause");
         }
     } while (op != 0);
@@ -553,6 +576,9 @@ void menuPublico() {
         opcionMenu("02", "Mostrar departamentos");
         opcionMenu("03", "Mostrar municipios");
         opcionMenu("04", "Porcentaje de apoyos por departamento");
+        opcionMenu("05", "Consultar entregas de recursos");
+        opcionMenu("06", "Consultar saldo disponible");
+        opcionMenu("07", "Informes y estadisticas");
         opcionMenu("00", "Salir de consulta");
         pieMenu();
 
@@ -617,67 +643,37 @@ int leerClave(char clave[], int tam) {
 
 int iniciarSesion() {
     char usuario[30], clave[30];
-    int intento;
-
-    for (intento = 1; intento <= 3; intento++) {
+    int intento,perfil;
+    for(intento=1;intento<=3;intento++) {
         system("cls");
-        colorTexto(11);
-        printf("\n  +--------------------------------------------------+\n");
-        printf("  |          FUNDACION COLOMBIA SOLIDARIA            |\n");
-        printf("  |         Sistema de gestion humanitaria           |\n");
-        printf("  +--------------------------------------------------+\n");
-        colorTexto(15);
-        printf("\n  INICIO DE SESION\n");
-        colorTexto(8);
-        printf("  VERSION 9\n\n");
-        colorTexto(7);
-        printf("  Usuario: ");
-        scanf("%29s", usuario);
-
-        if (!leerClave(clave, 30)) {
-            printf("La clave no puede estar vacia.\n");
-        } else if (iguales(usuario, "admin") && iguales(clave, "admin123")) {
-            return 1;
-        } else if (iguales(usuario, "contador") && iguales(clave, "cont123")) {
-            return 2;
-        } else if (iguales(usuario, "consulta") && iguales(clave, "consulta123")) {
-            return 3;
-        } else {
-            mensajeError("Usuario o clave incorrectos. Intento %d de 3.\n", intento);
-        }
-
+        encabezado("INICIO DE SESION","USUARIO AUTORIZADO");
+        if(scanf("%29s",usuario)!=1) return 0;
+        if(!leerClave(clave,30)) { mensajeError("La clave no puede estar vacia.\\n"); }
+        else if((perfil=validarCredenciales(usuario,clave))!=0) return perfil;
+        else mensajeError("Usuario o clave incorrectos. Intento %d de 3.\\n",intento);
         system("pause");
     }
-
     return 0;
 }
 
 void menuPrincipal() {
-    int perfil;
-
+    int op,perfil;
     system("color 07");
-
     do {
-        perfil = iniciarSesion();
-
-        switch (perfil) {
-            case 1:
-                menuAdministrador();
-                break;
-            case 2:
-                menuContador();
-                break;
-            case 3:
-                menuPublico();
-                break;
-            case 0:
-                mensajeError("No se pudo iniciar sesion.\n");
-                break;
+        system("cls");
+        encabezado("FUNDACION COLOMBIA SOLIDARIA","SISTEMA DE GESTION");
+        opcionMenu("1","Administrador");
+        opcionMenu("2","Contador");
+        opcionMenu("3","Consulta publica");
+        opcionMenu("0","Salir");
+        pieMenu();
+        op=leerOpcion();
+        switch(op) {
+            case 1: perfil=iniciarSesion(); if(perfil==1) menuAdministrador(); else if(perfil) mensajeError("Perfil no autorizado.\\n"); break;
+            case 2: perfil=iniciarSesion(); if(perfil==2) menuContador(); else if(perfil) mensajeError("Perfil no autorizado.\\n"); break;
+            case 3: menuPublico(); break;
+            case 0: break;
+            default: mensajeError("Opcion no valida.\\n"); system("pause");
         }
-
-        if (perfil != 0) {
-            mensajeExito("\nSesion finalizada.\n");
-            system("pause");
-        }
-    } while (perfil != 0);
+    } while(op!=0);
 }
