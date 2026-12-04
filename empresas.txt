@@ -30,3 +30,7 @@ Comercial
 Empresa Prueba Cinco
 Comercial
 5
+90000005
+Empresa Prueba Seis
+Comercial
+6
