@@ -1,8 +1,45 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
+#include <stdarg.h>
 #include "archivos.h"
 #include "funciones.h"
+
+static int agregarFormato(char *buf, size_t tam, size_t *usado, const char *formato, ...) {
+    va_list args;
+    int n;
+    va_start(args, formato);
+    n = vsnprintf(buf + *usado, tam - *usado, formato, args);
+    va_end(args);
+    if (n < 0 || (size_t)n >= tam - *usado) return 0;
+    *usado += (size_t)n;
+    return 1;
+}
+
+static int guardarTextoSeguro(const char *ruta, const char *contenido) {
+    char temporal[120], respaldo[120];
+    FILE *f;
+    int tieneRespaldo = 0;
+    if (snprintf(temporal, sizeof(temporal), "%s.tmp", ruta) >= (int)sizeof(temporal) ||
+        snprintf(respaldo, sizeof(respaldo), "%s.bak", ruta) >= (int)sizeof(respaldo)) return 0;
+    f = fopen(temporal, "w");
+    if (!f) return 0;
+    if (fputs(contenido, f) == EOF || fflush(f) != 0 || fclose(f) != 0) {
+        remove(temporal);
+        return 0;
+    }
+    remove(respaldo);
+    if (rename(ruta, respaldo) == 0) tieneRespaldo = 1;
+    else if (errno != ENOENT) { remove(temporal); return 0; }
+    if (rename(temporal, ruta) != 0) {
+        if (tieneRespaldo) rename(respaldo, ruta);
+        remove(temporal);
+        return 0;
+    }
+    if (tieneRespaldo) remove(respaldo);
+    return 1;
+}
 
 /* Funciones para detectar identificadores repetidos dentro de los .txt */
 static int repetidoPersona(struct Persona v[], int n, char k[]) {
@@ -196,20 +233,14 @@ void agregarPersona(struct Persona p) {
 }
 
 void guardarPersonas(struct Persona v[], int n) {
+    char contenido[24000] = "";
+    size_t usado = 0;
     int i;
-    FILE *archivo = fopen("personas.txt", "w");
-
-    if (archivo == NULL) {
-        mensajeError("No se pudo abrir el archivo.\n");
-        return;
-    }
-
-    for (i = 0; i < n; i++) {
-        fprintf(archivo, "%s\n%s\n%s\n%s\n",
-                v[i].cedula, v[i].nombre, v[i].municipio, v[i].telefono);
-    }
-
-    fclose(archivo);
+    for (i = 0; i < n; i++)
+        if (!agregarFormato(contenido, sizeof(contenido), &usado, "%s\n%s\n%s\n%s\n", v[i].cedula, v[i].nombre, v[i].municipio, v[i].telefono)) {
+            mensajeError("No hay espacio para guardar las personas.\n"); return;
+        }
+    if (!guardarTextoSeguro("personas.txt", contenido)) { mensajeError("No se pudo guardar personas.txt.\n"); return; }
     mensajeExito("Persona modificada.\n");
 }
 
@@ -267,21 +298,14 @@ void agregarEntidad(struct Entidad e) {
 }
 
 void guardarEntidades(struct Entidad v[], int n) {
+    char contenido[30000] = "";
+    size_t usado = 0;
     int i;
-    FILE *archivo = fopen("entidades.txt", "w");
-
-    if (archivo == NULL) {
-        mensajeError("No se pudo abrir el archivo.\n");
-        return;
-    }
-
-    for (i = 0; i < n; i++) {
-        fprintf(archivo, "%s\n%s\n%s\n%s\n%s\n",
-                v[i].nit, v[i].nombre, v[i].municipio,
-                v[i].tipoAyuda, v[i].representante);
-    }
-
-    fclose(archivo);
+    for (i = 0; i < n; i++)
+        if (!agregarFormato(contenido, sizeof(contenido), &usado, "%s\n%s\n%s\n%s\n%s\n", v[i].nit, v[i].nombre, v[i].municipio, v[i].tipoAyuda, v[i].representante)) {
+            mensajeError("No hay espacio para guardar las entidades.\n"); return;
+        }
+    if (!guardarTextoSeguro("entidades.txt", contenido)) { mensajeError("No se pudo guardar entidades.txt.\n"); return; }
     mensajeExito("Entidad modificada.\n");
 }
 
@@ -319,19 +343,14 @@ int cargarDepartamentos(struct Departamento v[]) {
 }
 
 void guardarDepartamentos(struct Departamento v[], int n) {
+    char contenido[10000] = "";
+    size_t usado = 0;
     int i;
-    FILE *archivo = fopen("departamentos.txt", "w");
-
-    if (archivo == NULL) {
-        mensajeError("No se pudo abrir el archivo.\n");
-        return;
-    }
-
-    for (i = 0; i < n; i++) {
-        fprintf(archivo, "%s\n%s\n", v[i].codigo, v[i].nombre);
-    }
-
-    fclose(archivo);
+    for (i = 0; i < n; i++)
+        if (!agregarFormato(contenido, sizeof(contenido), &usado, "%s\n%s\n", v[i].codigo, v[i].nombre)) {
+            mensajeError("No hay espacio para guardar los departamentos.\n"); return;
+        }
+    if (!guardarTextoSeguro("departamentos.txt", contenido)) { mensajeError("No se pudo guardar departamentos.txt.\n"); return; }
     mensajeExito("Departamento guardado.\n");
 }
 
@@ -372,20 +391,14 @@ int cargarMunicipios(struct Municipio v[]) {
 }
 
 void guardarMunicipios(struct Municipio v[], int n) {
+    char contenido[12000] = "";
+    size_t usado = 0;
     int i;
-    FILE *archivo = fopen("municipios.txt", "w");
-
-    if (archivo == NULL) {
-        mensajeError("No se pudo abrir el archivo.\n");
-        return;
-    }
-
-    for (i = 0; i < n; i++) {
-        fprintf(archivo, "%s\n%s\n%s\n",
-                v[i].codigo, v[i].nombre, v[i].departamento);
-    }
-
-    fclose(archivo);
+    for (i = 0; i < n; i++)
+        if (!agregarFormato(contenido, sizeof(contenido), &usado, "%s\n%s\n%s\n", v[i].codigo, v[i].nombre, v[i].departamento)) {
+            mensajeError("No hay espacio para guardar los municipios.\n"); return;
+        }
+    if (!guardarTextoSeguro("municipios.txt", contenido)) { mensajeError("No se pudo guardar municipios.txt.\n"); return; }
     mensajeExito("Municipio guardado.\n");
 }
 
@@ -441,20 +454,14 @@ void agregarEmpresa(struct Empresa e) {
 }
 
 void guardarEmpresas(struct Empresa v[], int n) {
+    char contenido[24000] = "";
+    size_t usado = 0;
     int i;
-    FILE *archivo = fopen("empresas.txt", "w");
-
-    if (archivo == NULL) {
-        mensajeError("No se pudo abrir el archivo.\n");
-        return;
-    }
-
-    for (i = 0; i < n; i++) {
-        fprintf(archivo, "%s\n%s\n%s\n%s\n",
-                v[i].nit, v[i].razonSocial, v[i].sector, v[i].municipio);
-    }
-
-    fclose(archivo);
+    for (i = 0; i < n; i++)
+        if (!agregarFormato(contenido, sizeof(contenido), &usado, "%s\n%s\n%s\n%s\n", v[i].nit, v[i].razonSocial, v[i].sector, v[i].municipio)) {
+            mensajeError("No hay espacio para guardar las empresas.\n"); return;
+        }
+    if (!guardarTextoSeguro("empresas.txt", contenido)) { mensajeError("No se pudo guardar empresas.txt.\n"); return; }
     mensajeExito("Empresa modificada.\n");
 }
 
