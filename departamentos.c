@@ -103,10 +103,13 @@ void mostrarDepartamentos() {
 
     n = cargarDepartamentos(v);
 
-    if (n == -1) {
+    if (n < 0) {
         mensajeError("Error en departamentos.txt\n");
-    } else if (n == 0) {
-        mensajeExito("No hay departamentos registrados.\n");
+        return;
+    }
+    if (n == 0) {
+        mensajeAviso("No hay departamentos registrados.\n");
+        return;
     }
 
     for (i = 0; i < n; i++) {
