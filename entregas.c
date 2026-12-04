@@ -18,7 +18,9 @@ int cargarEntregas(struct Entrega v[]) {
            leerCampo(f,e.concepto,100)!=1 || !codigoValido(e.codigo,"ENT",3) ||
            !fechaValida(e.fecha) || !fechaNoFutura(e.fecha) ||
            !soloNumeros(e.nitEntidad) || !valorValido(valor) ||
-           !hayLetra(e.concepto)) { estado=-1; break; }
+           !hayLetra(e.concepto) || existeEntidadEntrega(e.nitEntidad)!=1) { estado=-1; break; }
+        { int j; for(j=0;j<n;j++) if(iguales(v[j].codigo,e.codigo)) { estado=-1; break; } }
+        if(estado==-1) break;
         e.valor=atoll(valor);
         v[n++]=e;
         estado=leerCampo(f,e.codigo,15);
