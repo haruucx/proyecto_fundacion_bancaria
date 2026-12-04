@@ -601,6 +601,17 @@ void menuPublico() {
                 porcentajeApoyosDepartamentos();
                 system("pause");
                 break;
+            case 5:
+                consultarEntregas(1);
+                system("pause");
+                break;
+            case 6:
+                consultarSaldo();
+                system("pause");
+                break;
+            case 7:
+                menuInformes(1);
+                break;
             case 0:
                 break;
             default:
