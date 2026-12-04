@@ -8,7 +8,7 @@ if not exist "%MINGW_BIN%\gcc.exe" goto gcc_no_encontrado
 set "PATH=%MINGW_BIN%;%PATH%"
 pushd "%~dp0"
 
-"%MINGW_BIN%\gcc.exe" -Wall -Wextra -std=c11 main.c funciones.c archivos.c personas.c empresas.c entidades.c departamentos.c municipios.c donaciones.c -o main.exe
+"%MINGW_BIN%\gcc.exe" -Wall -Wextra -std=c11 main.c funciones.c archivos.c personas.c empresas.c entidades.c departamentos.c municipios.c donaciones.c entregas.c informes.c usuarios.c -o main.exe
 if errorlevel 1 goto compilacion_fallida
 
 main.exe
