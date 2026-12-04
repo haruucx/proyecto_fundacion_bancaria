@@ -510,25 +510,28 @@ int cargarDonaciones(struct Donacion v[]) {
 }
 
 int agregarDonacion(struct Donacion d) {
-    FILE *archivo = fopen("donaciones.txt", "a");
-
-    if (archivo == NULL) {
-        mensajeError("No se pudo abrir el archivo.\n");
+    FILE *donaciones = fopen("donaciones.txt", "a");
+    FILE *relaciones;
+    int correcto;
+    if (donaciones == NULL) {
+        mensajeError("No se pudo abrir donaciones.txt.\n");
         return 0;
     }
-
-    fprintf(archivo, "%s\n%s\n%s\n%s\n%lld\n%s\n",
-            d.codigo, d.fecha, d.tipo, d.documento, d.valor, d.concepto);
-    fclose(archivo);
-
-    archivo = fopen("donaciones_entidades.txt", "a");
-    if (archivo == NULL) {
-        mensajeError("No se pudo guardar la entidad beneficiaria de la donacion.\n");
+    relaciones = fopen("donaciones_entidades.txt", "a");
+    if (relaciones == NULL) {
+        fclose(donaciones);
+        mensajeError("No se pudo abrir donaciones_entidades.txt.\n");
         return 0;
     }
-
-    fprintf(archivo, "%s\n%s\n", d.codigo, d.nitEntidad);
-    fclose(archivo);
+    correcto = fprintf(donaciones, "%s\n%s\n%s\n%s\n%lld\n%s\n",
+                      d.codigo, d.fecha, d.tipo, d.documento, d.valor, d.concepto) > 0;
+    if (fprintf(relaciones, "%s\n%s\n", d.codigo, d.nitEntidad) < 0) correcto = 0;
+    if (fclose(donaciones) != 0) correcto = 0;
+    if (fclose(relaciones) != 0) correcto = 0;
+    if (!correcto) {
+        mensajeError("No se pudo completar el registro de la donacion y su entidad.\n");
+        return 0;
+    }
     mensajeExito("Donacion registrada.\n");
     return 1;
 }
