@@ -4,6 +4,7 @@
 #include "departamentos.h"
 #include "funciones.h"
 #include "archivos.h"
+#include "entregas.h"
 
 int posicionMunicipio(struct Municipio v[], int n, char codigo[]) {
     int i;
@@ -157,11 +158,17 @@ void modificarMunicipio(struct Municipio v[], int n) {
                 guardarMunicipios(v, n);
             }
             break;
-        case 2:
-            if (leerDepartamento(v[pos].departamento)) {
+        case 2: {
+            int tiene = municipioTieneEntregas(v[pos].codigo);
+            if (tiene == 1) {
+                mensajeAviso("No se puede cambiar el departamento: el municipio tiene entidades con entregas registradas.\n");
+            } else if (tiene < 0) {
+                mensajeError("No se pudo verificar el historial de entregas.\n");
+            } else if (leerDepartamento(v[pos].departamento)) {
                 guardarMunicipios(v, n);
             }
             break;
+        }
         case 0:
             break;
         default:
