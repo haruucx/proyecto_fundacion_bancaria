@@ -3,6 +3,7 @@
 #include "entidades.h"
 #include "funciones.h"
 #include "archivos.h"
+#include "entregas.h"
 
 int posicionEntidad(struct Entidad v[], int n, char nit[]) {
     int i;
@@ -116,11 +117,17 @@ void modificarEntidad(struct Entidad v[], int n) {
                 guardarEntidades(v, n);
             }
             break;
-        case 2:
-            if (leerMunicipio(v[pos].municipio)) {
+        case 2: {
+            int tiene = entidadTieneEntregas(v[pos].nit);
+            if (tiene == 1) {
+                mensajeAviso("No se puede cambiar el municipio: la entidad ya tiene entregas registradas.\n");
+            } else if (tiene < 0) {
+                mensajeError("No se pudo verificar el historial de entregas.\n");
+            } else if (leerMunicipio(v[pos].municipio)) {
                 guardarEntidades(v, n);
             }
             break;
+        }
         case 3:
             if (leerNombre("Ingrese el tipo de ayuda: ", v[pos].tipoAyuda, 50)) {
                 guardarEntidades(v, n);
