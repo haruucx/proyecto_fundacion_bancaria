@@ -7,10 +7,11 @@
 #include "funciones.h"
 
 struct Resumen { char id[20]; char nombre[60]; long long total; };
+static int ordenAscendente = 0;
 static int cmpResumen(const void *a,const void *b) {
     const struct Resumen *x=a,*y=b;
-    if(x->total<y->total) return 1;
-    if(x->total>y->total) return -1;
+    if(x->total<y->total) return ordenAscendente ? -1 : 1;
+    if(x->total>y->total) return ordenAscendente ? 1 : -1;
     return strcmp(x->nombre,y->nombre);
 }
 
@@ -48,12 +49,26 @@ void rankingEmpresas(void) {
     qsort(r,ne,sizeof(*r),cmpResumen);for(i=0;i<ne;i++)printf("%d. %-25s $%lld\n",i+1,r[i].nombre,r[i].total);free(r);
 }
 void rankingEntidades(void) {
-    struct Entidad e[MAX];struct Entrega t[MAX];struct Resumen *r;int ne=cargarEntidades(e),nt=cargarEntregas(t),i,j;
+    struct Entidad e[MAX]; struct Entrega t[MAX]; struct Resumen *r;
+    int ne=cargarEntidades(e), nt=cargarEntregas(t), i, j, op;
     tituloSeccion("RANKING DE ENTIDADES BENEFICIARIAS");
     if(ne<0||nt<0){mensajeError("Error leyendo archivos.\n");return;}
-    r=calloc(ne?ne:1,sizeof(*r));if(!r){mensajeError("Memoria insuficiente.\n");return;}
-    for(i=0;i<ne;i++){strcpy(r[i].id,e[i].nit);strcpy(r[i].nombre,e[i].nombre);for(j=0;j<nt;j++)if(iguales(t[j].nitEntidad,e[i].nit))r[i].total+=t[j].valor;}
-    qsort(r,ne,sizeof(*r),cmpResumen);for(i=0;i<ne;i++)printf("%d. %-25s $%lld\n",i+1,r[i].nombre,r[i].total);free(r);
+    opcionMenu("1","Ascendente (menor a mayor)");
+    opcionMenu("2","Descendente (mayor a menor)");
+    opcionMenu("0","Cancelar");
+    op=leerOpcion();
+    if(op==0)return;
+    if(op!=1&&op!=2){mensajeError("Opcion no valida.\n");return;}
+    ordenAscendente=(op==1);
+    r=calloc(ne?ne:1,sizeof(*r));
+    if(!r){mensajeError("Memoria insuficiente.\n");return;}
+    for(i=0;i<ne;i++){
+        strcpy(r[i].id,e[i].nit); strcpy(r[i].nombre,e[i].nombre);
+        for(j=0;j<nt;j++)if(iguales(t[j].nitEntidad,e[i].nit))r[i].total+=t[j].valor;
+    }
+    qsort(r,ne,sizeof(*r),cmpResumen);
+    for(i=0;i<ne;i++)printf("%d. %-25s $%lld\n",i+1,r[i].nombre,r[i].total);
+    free(r);
 }
 void informeUbicacion(void) {
     struct Entrega t[MAX];struct Entidad e[MAX];struct Municipio m[MAX];struct Departamento d[MAX];
