@@ -127,3 +127,151 @@ Los registros de prueba son ficticios y se identifican con nombres como “Perso
 ## Alcance y observaciones
 
 Los informes territoriales de movimientos históricos utilizan la ubicación registrada de la entidad beneficiaria. Para conservar su trazabilidad, el sistema impide cambiar el municipio de una entidad que ya tenga entregas y también impide cambiar el departamento de un municipio donde existan entidades con entregas registradas. La compilación automática verifica que los módulos compilen, pero las pruebas interactivas deben confirmarse en el entorno Windows/MSYS2 antes de presentar el proyecto. Las claves se guardan en texto plano y el almacenamiento utiliza archivos de texto, según el alcance académico de la guía.
+
+## Codigo a Resaltar
+
+En esta sección se presentan tres fragmentos importantes del código fuente. Cada uno muestra una parte fundamental del funcionamiento del sistema: localizar donantes, calcular los recursos disponibles y consultar el detalle de las donaciones.
+
+### Ejemplo 1. Búsqueda de un donante
+
+**Archivo:** `donaciones.c`  
+**Función:** `buscarDonante()`
+
+```c
+int buscarDonante(char tipo[], char documento[], char nombre[]) {
+    struct Persona p[MAX];
+    struct Empresa e[MAX];
+    int i, n;
+
+    if (iguales(tipo, "P")) {
+        n = cargarPersonas(p);
+        for (i = 0; i < n; i++) {
+            if (iguales(p[i].cedula, documento)) {
+                strcpy(nombre, p[i].nombre);
+                return 1;
+            }
+        }
+    } else {
+        n = cargarEmpresas(e);
+        for (i = 0; i < n; i++) {
+            if (iguales(e[i].nit, documento)) {
+                strcpy(nombre, e[i].razonSocial);
+                return 1;
+            }
+        }
+    }
+
+    if (n == -1) return -1;
+    return 0;
+}
+```
+
+**Explicación:** Esta función permite comprobar si una persona o empresa está registrada antes de asociarla con una donación. Primero identifica el tipo de donante. Si es una persona, carga las personas y compara la cédula; si es una empresa, carga las empresas y compara el NIT. Cuando encuentra una coincidencia, copia el nombre correspondiente y retorna `1`. Si no lo encuentra, retorna `0`; si ocurre un error al cargar los registros, retorna `-1`.
+
+**¿Qué se resalta?** La búsqueda secuencial, el uso de arreglos de estructuras y la validación de información antes de registrar una operación.
+
+### Ejemplo 2. Cálculo del saldo disponible
+
+**Archivo:** `entregas.c`  
+**Funciones:** `totalDonaciones()`, `totalEntregas()` y `saldoDisponible()`
+
+```c
+long long totalDonaciones(void) {
+    struct Donacion d[MAX];
+    int i, n = cargarDonaciones(d);
+    long long t = 0;
+
+    if (n < 0) return -1;
+
+    for (i = 0; i < n; i++)
+        t += d[i].valor;
+
+    return t;
+}
+
+long long totalEntregas(void) {
+    struct Entrega e[MAX];
+    int i, n = cargarEntregas(e);
+    long long t = 0;
+
+    if (n < 0) return -1;
+
+    for (i = 0; i < n; i++)
+        t += e[i].valor;
+
+    return t;
+}
+
+long long saldoDisponible(void) {
+    long long i = totalDonaciones();
+    long long e = totalEntregas();
+
+    if (i < 0 || e < 0 || e > i) return -1;
+
+    return i - e;
+}
+```
+
+**Explicación:** El sistema calcula primero el total de dinero recibido mediante las donaciones y después suma el valor de los recursos entregados. Finalmente, resta los egresos a los ingresos para obtener el saldo disponible. Si alguno de los archivos presenta errores o las entregas superan las donaciones, la función retorna `-1` para indicar que no puede entregar un saldo válido.
+
+**¿Qué se resalta?** El uso de funciones para dividir un proceso en tareas pequeñas, el recorrido de arreglos de estructuras y el tipo `long long` para manejar cantidades de dinero.
+
+### Ejemplo 3. Desglose de donaciones
+
+**Archivo:** `donaciones.c`  
+**Función:** `desglosarDonaciones()`
+
+```c
+void desglosarDonaciones(int publico) {
+    tituloSeccion("DESGLOSE DE DONACIONES");
+    struct Donacion v[MAX];
+    char nombre[60];
+    long long total = 0;
+    int i, n;
+
+    n = cargarDonaciones(v);
+    if (n == -1) {
+        mensajeError("Error en donaciones.txt\\n");
+        return;
+    }
+    if (n == 0) {
+        mensajeAviso("No hay donaciones registradas.\\n");
+        return;
+    }
+
+    for (i = 0; i < n; i++) {
+        mensajeInfo("\\nCodigo: %s\\n", v[i].codigo);
+        mensajeInfo("Fecha: %s\\n", v[i].fecha);
+
+        if (iguales(v[i].tipo, "P")) {
+            mensajeInfo("Tipo de donante: Persona\\n");
+            if (publico == 0) mensajeInfo("Cedula: %s\\n", v[i].documento);
+        } else {
+            mensajeInfo("Tipo de donante: Empresa\\n");
+            mensajeInfo("NIT: %s\\n", v[i].documento);
+        }
+
+        if (publico == 0) {
+            if (buscarDonante(v[i].tipo, v[i].documento, nombre) != 1) {
+                strcpy(nombre, "No disponible");
+            }
+            if (iguales(v[i].tipo, "P")) mensajeInfo("Nombre: %s\\n", nombre);
+            else mensajeInfo("Razon social: %s\\n", nombre);
+        }
+
+        mensajeInfo("Valor: $%lld\\n", v[i].valor);
+        mensajeInfo("Concepto: %s\\n", v[i].concepto);
+        total += v[i].valor;
+    }
+
+    mensajeInfo("\\nCantidad de donaciones: %d\\n", n);
+    colorTexto(10);
+    printf("\\n  TOTAL DE DONACIONES: $%lld\\n", total);
+    colorTexto(7);
+}
+```
+
+**Explicación:** Esta función carga las donaciones registradas y recorre el arreglo para mostrar la información de cada movimiento. También acumula los valores para calcular el total donado. El parámetro `publico` controla qué información se muestra: en la consulta pública se ocultan las cédulas y los nombres de las personas donantes, mientras que los usuarios autorizados pueden consultar esos datos.
+
+**¿Qué se resalta?** El recorrido de estructuras, la acumulación de valores, el uso de condiciones para controlar la información visible según el perfil y la reutilización de la función `buscarDonante()`.
+
