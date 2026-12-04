@@ -228,9 +228,12 @@ void agregarPersona(struct Persona p) {
         return;
     }
 
-    fprintf(archivo, "%s\n%s\n%s\n%s\n",
-            p.cedula, p.nombre, p.municipio, p.telefono);
-    fclose(archivo);
+    {
+        int correcto = fprintf(archivo, "%s\n%s\n%s\n%s\n",
+            p.cedula, p.nombre, p.municipio, p.telefono) > 0;
+        if (fclose(archivo) != 0) correcto = 0;
+        if (!correcto) { mensajeError("No se pudo completar el registro de la persona.\n"); return; }
+    }
     mensajeExito("Persona registrada.\n");
 }
 
@@ -293,9 +296,12 @@ void agregarEntidad(struct Entidad e) {
         return;
     }
 
-    fprintf(archivo, "%s\n%s\n%s\n%s\n%s\n",
-            e.nit, e.nombre, e.municipio, e.tipoAyuda, e.representante);
-    fclose(archivo);
+    {
+        int correcto = fprintf(archivo, "%s\n%s\n%s\n%s\n%s\n",
+            e.nit, e.nombre, e.municipio, e.tipoAyuda, e.representante) > 0;
+        if (fclose(archivo) != 0) correcto = 0;
+        if (!correcto) { mensajeError("No se pudo completar el registro de la entidad.\n"); return; }
+    }
     mensajeExito("Entidad registrada.\n");
 }
 
@@ -449,9 +455,12 @@ void agregarEmpresa(struct Empresa e) {
         return;
     }
 
-    fprintf(archivo, "%s\n%s\n%s\n%s\n",
-            e.nit, e.razonSocial, e.sector, e.municipio);
-    fclose(archivo);
+    {
+        int correcto = fprintf(archivo, "%s\n%s\n%s\n%s\n",
+            e.nit, e.razonSocial, e.sector, e.municipio) > 0;
+        if (fclose(archivo) != 0) correcto = 0;
+        if (!correcto) { mensajeError("No se pudo completar el registro de la empresa.\n"); return; }
+    }
     mensajeExito("Empresa registrada.\n");
 }
 
