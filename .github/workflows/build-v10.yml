@@ -1,0 +1,18 @@
+name: Build v10
+on:
+  push:
+    branches: [v10]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-gcc
+      - name: Compile all modules
+        shell: msys2 {0}
+        run: gcc -Wall -Wextra -std=c11 main.c funciones.c archivos.c personas.c empresas.c entidades.c departamentos.c municipios.c donaciones.c entregas.c informes.c usuarios.c -o main.exe
