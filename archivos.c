@@ -25,9 +25,11 @@ static int guardarTextoSeguro(const char *ruta, const char *contenido) {
         snprintf(respaldo, sizeof(respaldo), "%s.bak", ruta) >= (int)sizeof(respaldo)) return 0;
     f = fopen(temporal, "w");
     if (!f) return 0;
-    if (fputs(contenido, f) == EOF || fflush(f) != 0 || fclose(f) != 0) {
-        remove(temporal);
-        return 0;
+    {
+        int correcto = fputs(contenido, f) != EOF;
+        if (fflush(f) != 0) correcto = 0;
+        if (fclose(f) != 0) correcto = 0;
+        if (!correcto) { remove(temporal); return 0; }
     }
     remove(respaldo);
     if (rename(ruta, respaldo) == 0) tieneRespaldo = 1;
