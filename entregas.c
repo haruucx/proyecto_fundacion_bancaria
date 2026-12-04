@@ -83,9 +83,9 @@ void registrarEntrega(void) {
         if(e.valor>saldo) { mensajeError("Saldo insuficiente. Disponible: $%lld\n",saldo); return; }
         f=fopen("entregas.txt","a");
         if(!f) { mensajeError("No se pudo abrir entregas.txt.\n"); return; }
-        if(fprintf(f,"%s\n%s\n%s\n%lld\n%s\n",e.codigo,e.fecha,e.nitEntidad,e.valor,e.concepto)<0 || fclose(f)!=0) {
-            mensajeError("No se pudo guardar la entrega.\n"); return;
-        }
+        existe = fprintf(f,"%s\n%s\n%s\n%lld\n%s\n",e.codigo,e.fecha,e.nitEntidad,e.valor,e.concepto)>0;
+        if(fclose(f)!=0) existe=0;
+        if(!existe) { mensajeError("No se pudo guardar la entrega.\n"); return; }
     }
     mensajeExito("Entrega registrada correctamente.\n");
 }
