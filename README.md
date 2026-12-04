@@ -124,17 +124,6 @@ Los registros de prueba son ficticios y se identifican con nombres como “Perso
 - Control del saldo para impedir egresos superiores a los ingresos.
 - Manejo de errores de lectura y apertura de archivos.
 
-## Pruebas recomendadas antes de la sustentación
-
-1. Iniciar sesión como administrador y contador.
-2. Entrar a consulta pública sin autenticación y verificar que no se muestren datos personales.
-3. Registrar una donación de una persona y otra de una empresa.
-4. Registrar una entrega por debajo del saldo y comprobar el nuevo saldo.
-5. Intentar una entrega superior al saldo y verificar que se rechace.
-6. Consultar historial de entregas, informes, rankings e histograma.
-7. Reiniciar el programa y comprobar que los registros persistan.
-8. Probar identificadores repetidos, fechas futuras, valores cero y archivos ausentes o dañados.
-
 ## Alcance y observaciones
 
 Los informes territoriales de movimientos históricos utilizan la ubicación registrada de la entidad beneficiaria. Para conservar su trazabilidad, el sistema impide cambiar el municipio de una entidad que ya tenga entregas y también impide cambiar el departamento de un municipio donde existan entidades con entregas registradas. La compilación automática verifica que los módulos compilen, pero las pruebas interactivas deben confirmarse en el entorno Windows/MSYS2 antes de presentar el proyecto. Las claves se guardan en texto plano y el almacenamiento utiliza archivos de texto, según el alcance académico de la guía.

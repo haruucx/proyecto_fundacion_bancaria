@@ -6,35 +6,3 @@ Alexander Gomez
 Juan Pelaez
 1
 310000000
-2000000001
-Persona Prueba Uno
-1
-3000000000
-2000000002
-Persona Prueba Dos
-2
-3000000001
-2000000003
-Persona Prueba Tres
-3
-3000000002
-2000000004
-Persona Prueba Cuatro
-4
-3000000003
-2000000005
-Persona Prueba Cinco
-5
-3000000004
-2000000006
-Persona Prueba Seis
-6
-3000000005
-2000000007
-Persona Prueba Siete
-7
-3000000006
-2000000008
-Persona Prueba Ocho
-8
-3000000007

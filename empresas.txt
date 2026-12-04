@@ -10,35 +10,3 @@ Privado
 Benefico
 Privado
 4
-90000000
-Empresa Prueba Uno
-Comercial
-1
-90000001
-Empresa Prueba Dos
-Comercial
-2
-90000002
-Empresa Prueba Tres
-Comercial
-3
-90000003
-Empresa Prueba Cuatro
-Comercial
-4
-90000004
-Empresa Prueba Cinco
-Comercial
-5
-90000005
-Empresa Prueba Seis
-Comercial
-6
-90000006
-Empresa Sin Donaciones Uno
-Comercial
-7
-90000007
-Empresa Sin Donaciones Dos
-Comercial
-8
