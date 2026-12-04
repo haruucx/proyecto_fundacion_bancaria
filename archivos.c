@@ -123,23 +123,17 @@ int existeDepartamento(char codigo[]) {
 
 int existeMunicipio(char codigo[]) {
     char cod[10], nombre[40], departamento[10];
-    int encontrado = 0;
+    int encontrado = 0, a, b, c;
     FILE *archivo = fopen("municipios.txt", "r");
-
-    if (archivo == NULL) {
-        return -1;
+    if (archivo == NULL) return -1;
+    while ((a = leerCampo(archivo, cod, 10)) == 1) {
+        b = leerCampo(archivo, nombre, 40);
+        c = leerCampo(archivo, departamento, 10);
+        if (b != 1 || c != 1) { fclose(archivo); return -1; }
+        if (iguales(cod, codigo)) encontrado = 1;
     }
-
-    while (leerCampo(archivo, cod, 10) == 1 &&
-           leerCampo(archivo, nombre, 40) == 1 &&
-           leerCampo(archivo, departamento, 10) == 1) {
-        if (iguales(cod, codigo)) {
-            encontrado = 1;
-        }
-    }
-
     fclose(archivo);
-    return encontrado;
+    return a == -1 ? -1 : encontrado;
 }
 
 void mostrarMunicipios() {
