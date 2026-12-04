@@ -439,7 +439,7 @@ void encabezado(char titulo[], char perfil[]) {
     colorTexto(10);
     printf("  Bienvenido: %s\n", perfil);
     colorTexto(8);
-    printf("  VERSION 10\n");
+    printf("  VERSION 11\n");
     printf("  ----------------------------------------------------\n");
     colorTexto(7);
 }
@@ -611,6 +611,14 @@ void menuPublico() {
                 break;
             case 7:
                 menuInformes(1);
+                break;
+            case 8:
+                informeDonantes(1);
+                system("pause");
+                break;
+            case 9:
+                informeEntidades();
+                system("pause");
                 break;
             case 0:
                 break;
