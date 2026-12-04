@@ -1,5 +1,5 @@
 # Fundación Colombia Solidaria
-## Sistema de gestión de donaciones y ayudas humanitarias — v10
+## Sistema de gestión de donaciones y ayudas humanitarias — v11
 
 Aplicación de consola desarrollada en C11 para registrar donantes, entidades beneficiarias, donaciones económicas y entregas de recursos. La información persiste en archivos de texto y los informes se calculan a partir de los movimientos almacenados.
 
@@ -115,7 +115,10 @@ Los registros de prueba son ficticios y se identifican con nombres como “Perso
 - Evita duplicados al registrar entidades maestras.
 - Fechas con formato AAAA-MM-DD, calendario válido y no futuras.
 - Valores positivos y dentro del límite de 12 dígitos.
-- Verificación de existencia de donantes, entidades y relaciones geográficas.
+- Verificación de existencia de donantes, entidades y relaciones geográficas al registrar y al cargar movimientos.
+- Validación de correspondencia uno a uno entre cada donación y su entidad beneficiaria.
+- Reemplazo protegido de archivos maestros mediante archivo temporal y respaldo antes de sustituir el original.
+- Detección de archivos territoriales ausentes o incompletos, sin confundir errores de lectura con códigos inexistentes.
 - Control del saldo para impedir egresos superiores a los ingresos.
 - Manejo de errores de lectura y apertura de archivos.
 
@@ -132,4 +135,4 @@ Los registros de prueba son ficticios y se identifican con nombres como “Perso
 
 ## Alcance y observaciones
 
-Esta rama incorpora los módulos y datos de prueba descritos arriba, pero la compilación y las pruebas interactivas deben confirmarse en el entorno Windows/MSYS2 antes de presentar el proyecto. Las claves se guardan en texto plano y el almacenamiento utiliza archivos de texto, según el alcance académico de la guía.
+Los informes territoriales de movimientos históricos utilizan la ubicación actual registrada para cada entidad beneficiaria; si se modifica su municipio, los informes anteriores pueden cambiar. Para una trazabilidad histórica exacta sería necesario guardar el municipio y departamento como parte de cada movimiento. La compilación automática verifica que los módulos compilen, pero las pruebas interactivas deben confirmarse en el entorno Windows/MSYS2 antes de presentar el proyecto. Las claves se guardan en texto plano y el almacenamiento utiliza archivos de texto, según el alcance académico de la guía.
