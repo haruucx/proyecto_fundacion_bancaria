@@ -5,6 +5,8 @@
 #include "archivos.h"
 #include "funciones.h"
 
+static int existeEntidadEntrega(char nit[]);
+
 int cargarEntregas(struct Entrega v[]) {
     FILE *f=fopen("entregas.txt","r");
     struct Entrega e;
