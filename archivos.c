@@ -475,8 +475,11 @@ static int validarRelacionesDonacion(struct Donacion v[], int n) {
     if (ne < 0) return -1;
     f = fopen("donaciones_entidades.txt", "r");
     if (!f) return -1;
-    while (fscanf(f, "%14s%19s", codigo, nit) == 2) {
+    while (1) {
+        int lectura = fscanf(f, "%14s%19s", codigo, nit);
         int codigoExiste = 0, entidadExiste = 0;
+        if (lectura == EOF) break;
+        if (lectura != 2) { fclose(f); return -1; }
         for (i = 0; i < n; i++) if (iguales(v[i].codigo, codigo)) codigoExiste++;
         for (i = 0; i < ne; i++) if (iguales(entidades[i].nit, nit)) entidadExiste = 1;
         if (codigoExiste != 1 || !entidadExiste || ++pares > MAX) {
@@ -484,7 +487,6 @@ static int validarRelacionesDonacion(struct Donacion v[], int n) {
             return -1;
         }
     }
-    if (!feof(f)) { fclose(f); return -1; }
     fclose(f);
     if (pares != n) return -1;
     for (i = 0; i < n; i++) {
