@@ -34,3 +34,11 @@ Comercial
 Empresa Prueba Seis
 Comercial
 6
+90000006
+Empresa Sin Donaciones Uno
+Comercial
+7
+90000007
+Empresa Sin Donaciones Dos
+Comercial
+8
