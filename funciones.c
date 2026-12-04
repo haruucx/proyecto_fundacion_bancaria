@@ -579,6 +579,8 @@ void menuPublico() {
         opcionMenu("05", "Consultar entregas de recursos");
         opcionMenu("06", "Consultar saldo disponible");
         opcionMenu("07", "Informes y estadisticas");
+        opcionMenu("08", "Consultar empresas donantes");
+        opcionMenu("09", "Consultar recursos por entidad");
         opcionMenu("00", "Salir de consulta");
         pieMenu();
 
