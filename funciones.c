@@ -647,10 +647,10 @@ int iniciarSesion() {
     for(intento=1;intento<=3;intento++) {
         system("cls");
         encabezado("INICIO DE SESION","USUARIO AUTORIZADO");
-        if(scanf("%29s",usuario)!=1) return 0;
-        if(!leerClave(clave,30)) { mensajeError("La clave no puede estar vacia.\\n"); }
+        if(!leer("Ingrese usuario: ",usuario,30)) return 0;
+        if(!leerClave(clave,30)) { mensajeError("La clave no puede estar vacia.\n"); }
         else if((perfil=validarCredenciales(usuario,clave))!=0) return perfil;
-        else mensajeError("Usuario o clave incorrectos. Intento %d de 3.\\n",intento);
+        else mensajeError("Usuario o clave incorrectos. Intento %d de 3.\n",intento);
         system("pause");
     }
     return 0;
@@ -669,11 +669,11 @@ void menuPrincipal() {
         pieMenu();
         op=leerOpcion();
         switch(op) {
-            case 1: perfil=iniciarSesion(); if(perfil==1) menuAdministrador(); else if(perfil) mensajeError("Perfil no autorizado.\\n"); break;
+            case 1: perfil=iniciarSesion(); if(perfil==1) menuAdministrador(); else if(perfil) mensajeError("Perfil no autorizado.\n"); break;
             case 2: perfil=iniciarSesion(); if(perfil==2) menuContador(); else if(perfil) mensajeError("Perfil no autorizado.\\n"); break;
             case 3: menuPublico(); break;
             case 0: break;
-            default: mensajeError("Opcion no valida.\\n"); system("pause");
+            default: mensajeError("Opcion no valida.\n"); system("pause");
         }
     } while(op!=0);
 }
