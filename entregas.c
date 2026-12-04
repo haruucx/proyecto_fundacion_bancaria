@@ -58,6 +58,26 @@ long long saldoDisponible(void) {
     return i-e;
 }
 
+int entidadTieneEntregas(char nit[]) {
+    struct Entrega v[MAX];
+    int n = cargarEntregas(v), i;
+    if (n < 0) return -1;
+    for (i = 0; i < n; i++) if (iguales(v[i].nitEntidad, nit)) return 1;
+    return 0;
+}
+
+int municipioTieneEntregas(char codigo[]) {
+    struct Entrega v[MAX];
+    struct Entidad entidades[MAX];
+    int n = cargarEntregas(v), ne = cargarEntidades(entidades), i, j;
+    if (n < 0 || ne < 0) return -1;
+    for (i = 0; i < n; i++)
+        for (j = 0; j < ne; j++)
+            if (iguales(v[i].nitEntidad, entidades[j].nit) &&
+                iguales(entidades[j].municipio, codigo)) return 1;
+    return 0;
+}
+
 void registrarEntrega(void) {
     struct Entrega v[MAX],e;
     struct Entidad entidades[MAX];
