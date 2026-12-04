@@ -16,14 +16,24 @@ static int cmpResumen(const void *a,const void *b) {
 static int buscarResumen(struct Resumen v[],int n,char id[]) {
     int i; for(i=0;i<n;i++) if(iguales(v[i].id,id)) return i; return -1;
 }
-void informeDonantes(void) {
+void informeDonantes(int publico) {
     struct Donacion d[MAX]; struct Persona p[MAX]; struct Empresa e[MAX];
     int nd=cargarDonaciones(d),np=cargarPersonas(p),ne=cargarEmpresas(e),i,j;
-    long long total;
+    long long total,personas=0;
     tituloSeccion("TOTAL DONADO POR PERSONA Y EMPRESA");
     if(nd<0||np<0||ne<0){mensajeError("Error leyendo archivos de donantes o donaciones.\n");return;}
-    for(i=0;i<np;i++){total=0;for(j=0;j<nd;j++)if(d[j].tipo[0]=='P'&&iguales(d[j].documento,p[i].cedula))total+=d[j].valor;printf("PERSONA %-22s $%lld\n",p[i].nombre,total);}
-    for(i=0;i<ne;i++){total=0;for(j=0;j<nd;j++)if(d[j].tipo[0]=='E'&&iguales(d[j].documento,e[i].nit))total+=d[j].valor;printf("EMPRESA %-22s $%lld%s\n",e[i].razonSocial,total,total==0?" (SIN DONACIONES)":"");}
+    for(i=0;i<np;i++){
+        total=0;
+        for(j=0;j<nd;j++)if(d[j].tipo[0]=='P'&&iguales(d[j].documento,p[i].cedula))total+=d[j].valor;
+        if(publico) personas+=total;
+        else printf("PERSONA %-22s $%lld\n",p[i].nombre,total);
+    }
+    if(publico) printf("Total de donaciones de personas (datos personales reservados): $%lld\n",personas);
+    for(i=0;i<ne;i++){
+        total=0;
+        for(j=0;j<nd;j++)if(d[j].tipo[0]=='E'&&iguales(d[j].documento,e[i].nit))total+=d[j].valor;
+        printf("EMPRESA %-25s $%lld%s\n",e[i].razonSocial,total,total==0?" (SIN DONACIONES)":"");
+    }
 }
 void informeEntidades(void) {
     struct Entidad e[MAX];struct Entrega t[MAX];int ne=cargarEntidades(e),nt=cargarEntregas(t),i,j;long long total;
@@ -72,7 +82,7 @@ void menuInformes(int publico) {
         opcionMenu("3","Total recibido por entidad");opcionMenu("4","Ranking de empresas donantes");
         opcionMenu("5","Ranking de entidades beneficiarias");opcionMenu("6","Recursos por municipio y departamento");
         opcionMenu("7","Histograma por departamento");opcionMenu("0","Regresar");pieMenu();op=leerOpcion();
-        switch(op){case 1:consultarSaldo();break;case 2:informeDonantes();break;case 3:informeEntidades();break;case 4:rankingEmpresas();break;case 5:rankingEntidades();break;case 6:informeUbicacion();break;case 7:histogramaDepartamentos();break;case 0:break;default:mensajeError("Opcion no valida.\n");}
+        switch(op){case 1:consultarSaldo();break;case 2:informeDonantes(publico);break;case 3:informeEntidades();break;case 4:rankingEmpresas();break;case 5:rankingEntidades();break;case 6:informeUbicacion();break;case 7:histogramaDepartamentos();break;case 0:break;default:mensajeError("Opcion no valida.\n");}
         if(op!=0)system("pause");
     }while(op!=0);
 }
