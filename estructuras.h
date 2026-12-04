@@ -46,4 +46,7 @@ struct Entidad {
     char representante[60];
 };
 
+struct Entrega { char codigo[15]; char fecha[11]; char nitEntidad[20]; long long valor; char concepto[100]; };
+struct Usuario { char usuario[30]; char clave[30]; int perfil; };
+
 #endif
